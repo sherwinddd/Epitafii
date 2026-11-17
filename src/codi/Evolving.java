@@ -1,5 +1,16 @@
 package codi;
 
-public class Evolving {
-
+public class Evolving extends Carta
+{
+	public void Evolve() {
+		if (!hasEvolved) {
+				//logic for evolution
+			} 
+		};
+	public Evolving(int vida, int daño, int coste, String nombre)
+	{
+		super(vida, daño, coste, nombre);
+		this.hasEvolved = false;
+	}
+	private boolean hasEvolved;
 }

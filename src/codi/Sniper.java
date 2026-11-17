@@ -1,5 +1,15 @@
 package codi;
 
-public class Sniper {
+import java.util.List;
+import java.util.ArrayList;
 
+public class Sniper extends Carta
+{
+	public List<BoardSlot> getObjetivos(int miFila, int miCol, Tablero tauler){
+	}
+	
+	public Sniper(int vida, int daño, int coste, String nombre)
+	{
+		super(vida, daño, coste, nombre);
+	}
 }
