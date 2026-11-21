@@ -117,22 +117,22 @@ class CartaTest {
 	/* hi ha una carta al davant */
 	@Test
 	void testGetObjetivosHiHaCartaAlDavant() {
-		BoardSlot slotDavant = ponerSlot(1, 3, enemigo());
+		BoardSlot slotDavant = ponerSlot(1, 2, enemigo());
 
-		List<BoardSlot> objetivos = carta.getObjetivos(1, 2, tablero, JUGADOR_1);
+		List<BoardSlot> objetivos = carta.getObjetivos(1, 1, tablero, JUGADOR_1);
 
 		assertEquals(1, objetivos.size());
 		assertSame(slotDavant, objetivos.get(0));
 		assertEquals(1, objetivos.get(0).getRow());
-		assertEquals(3, objetivos.get(0).getCol());
+		assertEquals(2, objetivos.get(0).getCol());
 	}
 
 	/* la casella del davant és buida */
 	@Test
 	void testGetObjetivosSlotDelanteVacio() {
-		ponerSlot(1, 3, null);
+		ponerSlot(1, 2, null);
 
-		List<BoardSlot> objetivos = carta.getObjetivos(1, 2, tablero, JUGADOR_1);
+		List<BoardSlot> objetivos = carta.getObjetivos(1, 1, tablero, JUGADOR_1);
 
 		assertTrue(objetivos.isEmpty());
 	}
@@ -140,11 +140,11 @@ class CartaTest {
 	/* hi ha cartes en diagonal, però no al davant */
 	@Test
 	void testGetObjetivosCartaEnDiagonalNoObjectiu() {
-		ponerSlot(0, 3, enemigo());
-		ponerSlot(2, 3, enemigo());
-		ponerSlot(1, 3, null);
+		ponerSlot(0, 2, enemigo());
+		ponerSlot(2, 2, enemigo());
+		ponerSlot(1, 2, null);
 
-		List<BoardSlot> objetivos = carta.getObjetivos(1, 2, tablero, JUGADOR_1);
+		List<BoardSlot> objetivos = carta.getObjetivos(1, 1, tablero, JUGADOR_1);
 
 		assertTrue(objetivos.isEmpty());
 	}
@@ -152,10 +152,10 @@ class CartaTest {
 	/* cartes a dalt, a baix i al darrere tampoc són objectiu */
 	@Test
 	void testGetObjetivosIgnoraCartasQueNoEstanAlDavant() {
-		rodearDeEnemigos(1, 2);
-		ponerSlot(1, 3, null); // el del davant queda buit
+		rodearDeEnemigos(1, 1);
+		ponerSlot(1, 2, null); // el del davant queda buit
 
-		List<BoardSlot> objetivos = carta.getObjetivos(1, 2, tablero, JUGADOR_1);
+		List<BoardSlot> objetivos = carta.getObjetivos(1, 1, tablero, JUGADOR_1);
 
 		assertTrue(objetivos.isEmpty());
 	}
@@ -163,10 +163,10 @@ class CartaTest {
 	/* encara que hi hagi cartes al voltant, només retorna la del davant */
 	@Test
 	void testGetObjetivosSoloDevuelveLaDeDelante() {
-		rodearDeEnemigos(1, 2);
-		BoardSlot slotDavant = ponerSlot(1, 3, enemigo());
+		rodearDeEnemigos(1, 1);
+		BoardSlot slotDavant = ponerSlot(1, 2, enemigo());
 
-		List<BoardSlot> objetivos = carta.getObjetivos(1, 2, tablero, JUGADOR_1);
+		List<BoardSlot> objetivos = carta.getObjetivos(1, 1, tablero, JUGADOR_1);
 
 		assertEquals(1, objetivos.size());
 		assertSame(slotDavant, objetivos.get(0));
@@ -177,9 +177,9 @@ class CartaTest {
 	/* el jugador 2 mira a l'esquerra */
 	@Test
 	void testGetObjetivosJ2() {
-		BoardSlot slotDavant = ponerSlot(1, 2, enemigo());
+		BoardSlot slotDavant = ponerSlot(1, 1, enemigo());
 
-		List<BoardSlot> objetivos = carta.getObjetivos(1, 3, tablero, JUGADOR_2);
+		List<BoardSlot> objetivos = carta.getObjetivos(1, 2, tablero, JUGADOR_2);
 
 		assertEquals(1, objetivos.size());
 		assertSame(slotDavant, objetivos.get(0));
@@ -190,10 +190,10 @@ class CartaTest {
 	/* el jugador 2 no ataca cap a la dreta encara que hi hagi una carta */
 	@Test
 	void testGetObjetivosJugador2IgnoraDerecha() {
-		ponerSlot(1, 4, enemigo());
-		ponerSlot(1, 2, null);
+		ponerSlot(1, 3, enemigo());
+		ponerSlot(1, 1, null);
 
-		List<BoardSlot> objetivos = carta.getObjetivos(1, 3, tablero, JUGADOR_2);
+		List<BoardSlot> objetivos = carta.getObjetivos(1, 2, tablero, JUGADOR_2);
 
 		assertTrue(objetivos.isEmpty());
 	}
@@ -201,10 +201,10 @@ class CartaTest {
 	/* el jugador 1 no ataca cap a l'esquerra encara que hi hagi una carta */
 	@Test
 	void testGetObjetivosJugador1IgnoraLaIzquierda() {
-		ponerSlot(1, 1, enemigo());
-		ponerSlot(1, 3, null);
+		ponerSlot(1, 0, enemigo());
+		ponerSlot(1, 2, null);
 
-		List<BoardSlot> objetivos = carta.getObjetivos(1, 2, tablero, JUGADOR_1);
+		List<BoardSlot> objetivos = carta.getObjetivos(1, 1, tablero, JUGADOR_1);
 
 		assertTrue(objetivos.isEmpty());
 	}

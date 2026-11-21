@@ -3,11 +3,11 @@ import java.util.List;
 import java.util.ArrayList;
 
 public class Carta {
-
-	public List<BoardSlot> getObjetivos(int miFila, int miCol, Tablero tablero){
+	
+	public List<BoardSlot> getObjetivos(int miFila, int miCol, Tablero tablero, int jugador){
 		List<BoardSlot> Slot = new ArrayList<>();
 		if(tablero.getSlot(miFila, miCol+1).getCard() != null) {
-			Slot.add(tablero.getSlot(miFila,  miCol+1));
+			Slot.add(tablero.getSlot(miFila,  miCol+jugador));
 		}
 			
 		return Slot;
