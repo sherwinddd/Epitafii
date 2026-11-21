@@ -29,7 +29,8 @@ public class Carta {
 		if (vida < 0)
 			vida = 0;
 		
-		assert(vida != oldVida);
+		if (damageTaken > 0)
+			assert(vida != oldVida);
 	
 	}
 	
