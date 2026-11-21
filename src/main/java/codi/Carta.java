@@ -14,7 +14,7 @@ public class Carta {
 	}
 
 	public void receiveDamage(int fil, int col, int damageTaken) {
-		if (fil > 4 || fil < 1 || col > 4 || col < 1)
+		if (fil > 3 || fil < 0 || col > 3 || col < 0)
 		{
 			throw new IllegalArgumentException("Coordinates out of Board");
 		}
