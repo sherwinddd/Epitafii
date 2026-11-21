@@ -7,6 +7,8 @@ import static org.junit.jupiter.api.Assertions.*;
 import codi.Carta;
 import codi.BoardSlot;
 import org.junit.jupiter.api.Test;
+import static org.mockito.Mockito.*;
+
 
 
 import org.junit.jupiter.api.Test;

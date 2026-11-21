@@ -9,7 +9,6 @@ public class Carta {
 		if(tablero.getSlot(miFila, miCol+1).getCard() != null) {
 			Slot.add(tablero.getSlot(miFila,  miCol+1));
 		}
-		else
 			
 		return Slot;
 	}
