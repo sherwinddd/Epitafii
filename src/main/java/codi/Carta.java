@@ -14,8 +14,20 @@ public class Carta {
 	}
 
 	public void receiveDamage(int fil, int col, int damageTaken) {
+		if (fil > 4 || fil < 1 || col > 4 || col < 1)
+		{
+			throw new IllegalArgumentException("Coordinates out of Board");
+		}
+		if (damageTaken < 0)
+		{
+			 throw new IllegalArgumentException("Damage Cannot be negative");
+		}
+		int oldVida = vida;
+		
+		
 		vida-=damageTaken;
 		
+		assert(vida != oldVida);
 	
 	}
 	
