@@ -6,7 +6,7 @@ public class Carta {
 	
 	public List<BoardSlot> getObjetivos(int miFila, int miCol, Tablero tablero, int jugador){
 		List<BoardSlot> Slot = new ArrayList<>();
-		if(tablero.getSlot(miFila, miCol+1).getCard() != null) {
+		if(tablero.getSlot(miFila, miCol+jugador).getCard() != null) {
 			Slot.add(tablero.getSlot(miFila,  miCol+jugador));
 		}
 			
@@ -26,6 +26,8 @@ public class Carta {
 		
 		
 		vida-=damageTaken;
+		if (vida < 0)
+			vida = 0;
 		
 		assert(vida != oldVida);
 	
