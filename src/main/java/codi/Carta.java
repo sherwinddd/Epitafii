@@ -6,9 +6,8 @@ public class Carta {
 	
 	public List<BoardSlot> getObjetivos(int miFila, int miCol, Tablero tablero, int jugador){
 		List<BoardSlot> Slot = new ArrayList<>();
-		if(tablero.getSlot(miFila, miCol+jugador).getCard() != null) {
-			Slot.add(tablero.getSlot(miFila,  miCol+jugador));
-		}
+		
+		Slot.add(tablero.getSlot(miFila,  miCol+jugador));
 			
 		return Slot;
 	}
