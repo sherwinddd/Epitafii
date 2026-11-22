@@ -118,4 +118,4 @@ class TableroTest {
 		assertTrue(tablero.getSlot(0, 1).isEmpty());
 		assertSame(viva, tablero.getSlot(3, 2).getCard());
 	}
-}x
+}
