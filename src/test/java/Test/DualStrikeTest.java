@@ -69,6 +69,27 @@ class DualStrikeTest {
 		assertTrue(objetivos.contains(diagInferior));
 	}
 	
+	/* ------------- valors limit-----------------------------------*/
+	@Test
+	void testGetObjetivosSuperiorDiagonalInferior() { //fila 0, sol existeix la diag inferior
+		BoardSlot diagInferior = ponerSlot(1, 2, enemigo());
+
+		List<BoardSlot> objetivos = cartaDual.getObjetivos(0, 1, tablero, JUGADOR_1);
+
+		assertEquals(1, objetivos.size());
+		assertEquals(diagInferior, objetivos.get(0));
+	}
+	
+	@Test
+	void testGetObjetivosInferiorDiagonalSuperior() {
+		BoardSlot diagSuperior = ponerSlot(2, 2, null);
+
+		List<BoardSlot> objetivos = cartaDual.getObjetivos(3, 1, tablero, JUGADOR_1);
+
+		assertEquals(1, objetivos.size());
+		assertSame(diagSuperior, objetivos.get(0));
+	}
+	
 	
 	
 
