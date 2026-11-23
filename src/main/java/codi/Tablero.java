@@ -51,12 +51,20 @@ public class Tablero {
     //This function executes whenever both players have played their turn
     //As players can only place cards from their side of the board [column 0 for p1, 3 for p2]
     //This makes all cards move forward to fight. 
-    public void efectuarTurno()
+    public int efectuarTurno()
     {
     	moverCartas();
     	calcularDaño();
     	retirarMuertas();
     	terminarTurno();
+    	
+    	//checks balance to see if game has to end. 
+    	if (balance >= 6)
+    		return JUGADOR_1;
+    	else if (balance <= -6)
+    		return JUGADOR_2;
+    	else
+    		return 0;
     }
     
     private void moverCartas()
