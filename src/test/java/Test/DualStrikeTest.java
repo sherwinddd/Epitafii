@@ -97,10 +97,7 @@ class DualStrikeTest {
 	void testGetObjetivosJugadorInvalido() {
 		BoardSlot diagSuperior = ponerSlot(2, 2, null);
 
-		List<BoardSlot> objetivos = cartaDual.getObjetivos(3, 1, tablero, 3);
-
-		assertEquals(1, objetivos.size());
-		assertSame(diagSuperior, objetivos.get(0));
+		assertThrows(IllegalArgumentException.class, ()->{cartaDual.getObjetivos(3, 1, tablero, 3);});
 	}
 	
 	
