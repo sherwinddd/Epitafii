@@ -45,6 +45,10 @@ class TripleStrikeTest {
 		TrippleStrike carta = new TrippleStrike(2, 1, 2, "Triple");
 		List<BoardSlot> objetivos = carta.getObjetivos(2, 2, tablero, JUGADOR_2);
 		assertEquals(3, objetivos.size());
+		
+		assertSame(tablero.getSlot(1, 1), objetivos.get(0));
+		assertSame(tablero.getSlot(2, 1), objetivos.get(1));
+		assertSame(tablero.getSlot(3, 1), objetivos.get(2));
 	}
 	@Test
 	void testTrippleStrike() {
