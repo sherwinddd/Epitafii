@@ -8,6 +8,7 @@ public class DualStrike extends Carta
 {	
 	
 	public List<BoardSlot> getObjetivos(int miFila, int miCol, Tablero tauler){
+		return null;
 	}
 	
 	
