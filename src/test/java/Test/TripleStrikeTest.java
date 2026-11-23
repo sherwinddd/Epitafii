@@ -38,18 +38,6 @@ class TripleStrikeTest {
 		return new Carta(3, 1, 1, "Enemigo");
 	}
 	
-	/* comprovem que, donat un cert cas, retorna els valors esperats*/
-
-	@Test
-	void testTrippleStrikeDevuelveTresSlots() {
-		TrippleStrike carta = new TrippleStrike(2, 1, 2, "Triple");
-		List<BoardSlot> objetivos = carta.getObjetivos(2, 2, tablero, JUGADOR_2);
-		assertEquals(3, objetivos.size());
-		
-		assertSame(tablero.getSlot(1, 1), objetivos.get(0));
-		assertSame(tablero.getSlot(2, 1), objetivos.get(1));
-		assertSame(tablero.getSlot(3, 1), objetivos.get(2));
-	}
 	@Test
 	void testTrippleStrike() {
 		TrippleStrike t1 = new TrippleStrike(2,1,2,"Triple");
@@ -58,6 +46,26 @@ class TripleStrikeTest {
 		assertEquals(t1.getDamage(), 1);
 		assertEquals(t1.getCost(), 2);
 		assertEquals(t1.getName(), "Triple");
+	}
+	
+	/* comprovem que, donat un cert cas, retorna els valors esperats*/
+
+	@Test
+	void testTrippleStrikeDevuelveTresSlots() { //ens assegurem que en el cas en el que estigui en una posicio central, retorna 3 slots
+		TrippleStrike carta = new TrippleStrike(2, 1, 2, "Triple");
+		List<BoardSlot> objetivos = carta.getObjetivos(2, 2, tablero, JUGADOR_2);
+		assertEquals(3, objetivos.size());
+		
+		assertSame(tablero.getSlot(1, 1), objetivos.get(0));
+		assertSame(tablero.getSlot(2, 1), objetivos.get(1));
+		assertSame(tablero.getSlot(3, 1), objetivos.get(2));
+	}
+	
+	@Test
+	void testTrippleStrikeEnBordeDevuelveDosSlots() { //ens assegurem que, quan esta en una de les bandes, retorna solament 2 slots
+		TrippleStrike carta = new TrippleStrike(2, 1, 2, "Triple");
+
+		assertEquals(2, carta.getObjetivos(3, 1, tablero, JUGADOR_1).size());
 	}
 
 }
