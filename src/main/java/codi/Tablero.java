@@ -56,6 +56,7 @@ public class Tablero {
     	moverCartas();
     	calcularDaño();
     	retirarMuertas();
+    	terminarTurno();
     }
     
     private void moverCartas()
@@ -84,5 +85,10 @@ public class Tablero {
     			if(slots[i][j].isDead())
     				slots[i][j].removeCard();
     		}
+    }
+    private void terminarTurno() {
+        for (int i = 0; i < ROWS; i++)
+            for (int j = 1; j < COLS - 1; j++)
+                slots[i][j].endTurn();
     }
 }
