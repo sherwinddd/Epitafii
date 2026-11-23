@@ -67,5 +67,14 @@ class TripleStrikeTest {
 
 		assertEquals(2, carta.getObjetivos(3, 1, tablero, JUGADOR_1).size());
 	}
+	
+	@Test
+	void testDireccionInvalida() { //valors frontera: provem que si li passem una direccio que no es ni jugador 1 (1) ni 2 (-1) retorna una excepcio
+		DualStrike dual = new DualStrike(2, 1, 1, "Dual");
+		TrippleStrike triple = new TrippleStrike(2, 1, 2, "Triple");
+
+		assertThrows(IllegalArgumentException.class, () -> dual.getObjetivos(1, 1, tablero, 0));
+		assertThrows(IllegalArgumentException.class, () -> triple.getObjetivos(1, 1, tablero, 2));
+	}
 
 }
