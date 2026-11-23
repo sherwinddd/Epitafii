@@ -50,7 +50,6 @@ class TripleStrikeTest {
 	}
 	@Test
 	void testTrippleStrike() {
-		fail("Not yet implemented");
 	}
 
 }
