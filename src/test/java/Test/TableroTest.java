@@ -257,4 +257,92 @@ class TableroTest {
 	    assertEquals(1, izquierda.getDañosRecibidosCuandoEndTurn());
 	    assertEquals(1, derecha.getDañosRecibidosCuandoEndTurn());
 	}
+	
+	/* ----------------------------- Balance ----------------------------- */
+
+	@Test
+	void testElBalanceEmpiezaEnCero() {
+	    assertEquals(0, tablero.getBalance());
+	}
+
+	@Test
+	void testDañoDirectoDelJugador2RestaAlBalance() {
+	    atacarEspacioVacio(1, 2, 3);
+
+	    tablero.efectuarTurno();
+
+	    assertEquals(-3, tablero.getBalance());
+	}
+
+	@Test
+	void testNoHayDañoDirectoSiElObjetivoEstaOcupado() {
+	    MockCarta atacante = nuevaCarta(5, 3, "Atacante");
+	    MockCarta defensor = nuevaCarta(5, 1, "Defensor");
+	    tablero.placeCard(1, 1, atacante);
+	    tablero.placeCard(1, 2, defensor);
+	    atacante.agregarObjetivo(tablero.getSlot(1, 2));
+
+	    tablero.efectuarTurno();
+
+	    assertEquals(0, tablero.getBalance());
+	}
+
+	@Test
+	void testElDañoDirectoDeLosDosJugadoresSeCompensa() {
+	    atacarEspacioVacio(0, 1, 4); // jugador 1: +4
+	    atacarEspacioVacio(1, 2, 3); // jugador 2: -3
+
+	    tablero.efectuarTurno();
+
+	    assertEquals(1, tablero.getBalance());
+	}
+
+	@Test
+	void testElBalanceSeAcumulaEntreTurnos() {
+	    atacarEspacioVacio(1, 1, 2);
+
+	    tablero.efectuarTurno();
+	    tablero.efectuarTurno();
+
+	    assertEquals(4, tablero.getBalance());
+	}
+
+	/* ----------------------- Final de partida ----------------------- */
+
+	@Test
+	void testEfectuarTurnoDevuelveCeroSiNadieHaGanado() {
+	    assertEquals(0, tablero.efectuarTurno()); // tablero vacío
+	}
+
+	@ParameterizedTest
+	@CsvSource({ "5, 0", "6, 1", "7, 1" })
+	void testElJugador1GanaAlLlegarASeisDeBalance(int daño, int esperado) {
+	    atacarEspacioVacio(1, 1, daño);
+
+	    assertEquals(esperado, tablero.efectuarTurno());
+	}
+
+	@ParameterizedTest
+	@CsvSource({ "5, 0", "6, -1", "7, -1" })
+	void testElJugador2GanaAlLlegarAMenosSeisDeBalance(int daño, int esperado) {
+	    atacarEspacioVacio(1, 2, daño);
+
+	    assertEquals(esperado, tablero.efectuarTurno());
+	}
+
+	@Test
+	void testElGanadorSeDecidePorElBalanceAcumulado() {
+	    atacarEspacioVacio(1, 1, 3);
+
+	    assertEquals(0, tablero.efectuarTurno()); // balance 3
+	    assertEquals(1, tablero.efectuarTurno()); // balance 6
+	}
+
+	@Test
+	void testGanaElBalanceNetoNoElDañoDeUnSoloJugador() {
+	    atacarEspacioVacio(0, 1, 8); // jugador 1: +8
+	    atacarEspacioVacio(1, 2, 5); // jugador 2: -5
+
+	    assertEquals(0, tablero.efectuarTurno()); // neto +3
+	}
 }
