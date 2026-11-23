@@ -6,6 +6,7 @@ import java.util.ArrayList;
 public class Sniper extends Carta
 {
 	public List<BoardSlot> getObjetivos(int miFila, int miCol, Tablero tauler){
+		return null;
 	}
 	
 	public Sniper(int vida, int daño, int coste, String nombre)
