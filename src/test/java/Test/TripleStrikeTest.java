@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import java.util.List;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -38,7 +40,11 @@ class TripleStrikeTest {
 
 	@Test
 	void testTrippleStrikeDevuelveTresSlots() {
+		TrippleStrike carta = new TrippleStrike(2, 1, 2, "Triple");
 
+		List<BoardSlot> objetivos = carta.getObjetivos(2, 2, tablero, JUGADOR_2);
+
+		assertEquals(3, objetivos.size());
 	}
 	@Test
 	void testTrippleStrike() {
