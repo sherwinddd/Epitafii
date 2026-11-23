@@ -37,6 +37,8 @@ class TripleStrikeTest {
 	private Carta enemigo() {
 		return new Carta(3, 1, 1, "Enemigo");
 	}
+	
+	/* comprovem que, donat un cert cas, retorna els valors esperats*/
 
 	@Test
 	void testTrippleStrikeDevuelveTresSlots() {
