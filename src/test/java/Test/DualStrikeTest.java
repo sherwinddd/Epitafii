@@ -91,6 +91,18 @@ class DualStrikeTest {
 	}
 	
 	
+	/* --------------------- test que han de fallar ----------------------*/
+	
+	@Test
+	void testGetObjetivosJugadorInvalido() {
+		BoardSlot diagSuperior = ponerSlot(2, 2, null);
+
+		List<BoardSlot> objetivos = cartaDual.getObjetivos(3, 1, tablero, 3);
+
+		assertEquals(1, objetivos.size());
+		assertSame(diagSuperior, objetivos.get(0));
+	}
+	
 	
 
 }
