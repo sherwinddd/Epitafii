@@ -43,13 +43,17 @@ class TripleStrikeTest {
 	@Test
 	void testTrippleStrikeDevuelveTresSlots() {
 		TrippleStrike carta = new TrippleStrike(2, 1, 2, "Triple");
-
 		List<BoardSlot> objetivos = carta.getObjetivos(2, 2, tablero, JUGADOR_2);
-
 		assertEquals(3, objetivos.size());
 	}
 	@Test
 	void testTrippleStrike() {
+		TrippleStrike t1 = new TrippleStrike(2,1,2,"Triple");
+		
+		assertEquals(t1.getHealth(), 2);
+		assertEquals(t1.getDamage(), 1);
+		assertEquals(t1.getCost(), 2);
+		assertEquals(t1.getName(), "Triple");
 	}
 
 }
