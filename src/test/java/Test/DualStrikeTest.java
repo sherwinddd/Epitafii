@@ -39,9 +39,9 @@ class DualStrikeTest {
 		return new Carta(3, 1, 1, "Enemigo");
 	}
 
-	/* -------------------- getObjetivos: Casos centrales -------------------- */
+	/* -------------------- getObjetivos: Casos centrals -------------------- */
 
-	/* Partición equivalente: posición central J1 devuelve las 2 diagonales frontales */
+	/* particio equivalent: posició central J1 retorna les 2 diagonals frontals */
 	@Test
 	void testGetObjetivosJ1PosicionCentralDevuelveDosDiagonales() {
 		BoardSlot diagSuperior = ponerSlot(0, 2, enemigo());
@@ -54,5 +54,22 @@ class DualStrikeTest {
 		assertTrue(objetivos.contains(diagSuperior));
 		assertTrue(objetivos.contains(diagInferior));
 	}
+	
+	/* particio equivalent: posició central J2 */
+	@Test
+	void testGetObjetivosJ2PosicionCentralDevuelveDosDiagonales() {
+		BoardSlot diagSuperior = ponerSlot(0, 1, enemigo());
+		BoardSlot diagInferior = ponerSlot(2, 1, enemigo());
+		ponerSlot(1, 1, enemigo()); //la de davant no ha de ser un objectiu
+
+		List<BoardSlot> objetivos = cartaDual.getObjetivos(1, 2, tablero, JUGADOR_2);
+
+		assertEquals(2, objetivos.size());
+		assertTrue(objetivos.contains(diagSuperior));
+		assertTrue(objetivos.contains(diagInferior));
+	}
+	
+	
+	
 
 }
