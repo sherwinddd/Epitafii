@@ -18,6 +18,9 @@ public class MockCarta extends Carta {
 	private int ultimoDaño;
 	private int filaAtacante;
 	private int colAtacante;
+	
+	private int vecesEndTurn = 0;
+	private int dañosRecibidosCuandoEndTurn = -1;
 
 	public MockCarta(int vida, int daño, int coste, String nombre) {
 		super(vida, daño, coste, nombre);
@@ -43,6 +46,15 @@ public class MockCarta extends Carta {
 		colAtacante = col;
 		ultimoDaño = damageTaken;
 	}
+	
+	@Override
+	public void endTurn() {
+	    vecesEndTurn++;
+	    dañosRecibidosCuandoEndTurn = vecesQueRecibioDaño;
+	}
+
+	public int getVecesEndTurn() { return vecesEndTurn; }
+	public int getDañosRecibidosCuandoEndTurn() { return dañosRecibidosCuandoEndTurn; }
 
 	// ---- Getters del registre de getObjetivos ----
 	public int getLlamadasGetObjetivos() { return llamadasGetObjetivos; }
