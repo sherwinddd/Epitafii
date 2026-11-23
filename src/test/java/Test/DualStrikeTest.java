@@ -1,19 +1,58 @@
 package Test;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
+import java.util.List;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-class DualStrikeTest {
+import codi.BoardSlot;
+import codi.Carta;
+import codi.DualStrike;
+import codi.Tablero;
 
-	@Test
-	void testGetObjetivosIntIntTablero() {
-		
+class DualStrikeTest {
+	private Tablero tablero;
+	private DualStrike cartaDual;
+	private static final int JUGADOR_1 = 1;
+	private static final int JUGADOR_2 = -1;
+
+	@BeforeEach
+	void setUp() {
+		tablero = mock(Tablero.class);
+		cartaDual = new DualStrike(4, 2, 2, "Mantis");
 	}
 
+	/* ---------------------------- Helpers ---------------------------- */
+
+	private BoardSlot ponerSlot(int fila, int col, Carta contenido) {
+		BoardSlot slot = new BoardSlot(fila, col);
+		if (contenido != null) {
+			slot.placeCard(contenido);
+		}
+		when(tablero.getSlot(fila, col)).thenReturn(slot);
+		return slot;
+	}
+
+	private Carta enemigo() {
+		return new Carta(3, 1, 1, "Enemigo");
+	}
+
+	/* -------------------- getObjetivos: Casos centrales -------------------- */
+
+	/* Partición equivalente: posición central J1 devuelve las 2 diagonales frontales */
 	@Test
-	void testDualStrike() {
-		fail("Not yet implemented");
+	void testGetObjetivosJ1PosicionCentralDevuelveDosDiagonales() {
+		BoardSlot diagSuperior = ponerSlot(0, 2, enemigo());
+		BoardSlot diagInferior = ponerSlot(2, 2, null);
+		ponerSlot(1, 2, enemigo());
+
+		List<BoardSlot> objetivos = cartaDual.getObjetivos(1, 1, tablero, JUGADOR_1);
+
+		assertEquals(2, objetivos.size());
+		assertTrue(objetivos.contains(diagSuperior));
+		assertTrue(objetivos.contains(diagInferior));
 	}
 
 }
