@@ -1,16 +1,45 @@
 package Test;
 
+import codi.*;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class TripleStrikeTest {
+	
+	private Tablero tablero;
+	private TrippleStrike cartaTriple;
+	private static final int JUGADOR_1 = 1;
+	private static final int JUGADOR_2 = -1;
 
-	@Test
-	void testGetObjetivos() {
-		fail("Not yet implemented");
+	@BeforeEach
+	void setUp() {
+		tablero = mock(Tablero.class);
+		cartaTriple = new TrippleStrike(4, 2, 2, "Mantis");
 	}
 
+	/* ---------------------------- Helpers ---------------------------- */
+
+	private BoardSlot ponerSlot(int fila, int col, Carta contenido) {
+		BoardSlot slot = new BoardSlot(fila, col);
+		if (contenido != null) {
+			slot.placeCard(contenido);
+		}
+		when(tablero.getSlot(fila, col)).thenReturn(slot);
+		return slot;
+	}
+
+	private Carta enemigo() {
+		return new Carta(3, 1, 1, "Enemigo");
+	}
+
+	@Test
+	void testTrippleStrikeDevuelveTresSlots() {
+
+	}
 	@Test
 	void testTrippleStrike() {
 		fail("Not yet implemented");
