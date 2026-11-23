@@ -19,7 +19,7 @@ public class BoardSlot {
     	for(BoardSlot objetivo : objetivos)
     	{
     		if (objetivo.getCard() == null)
-    			pure_dmg++;
+    			pure_dmg+=card.getDamage();
     		else
     			objetivo.recieveDamage(row, col, card.getDamage());
     	}
@@ -66,6 +66,8 @@ public class BoardSlot {
     	else
     		return false;
     }
+    
+    public void endTurn(){if (!this.isEmpty()) card.endTurn();}
 
     public int getRow() { return row; }
     public int getCol() { return col; }
