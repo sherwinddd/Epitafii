@@ -20,7 +20,7 @@ class SniperTest {
 	}
 
 	@Test
-	void testGetObjetivosIntIntTablero() {
+	void testGetObjetivosSniperColumna() {
 		fail("Not yet implemented");
 	}
 
