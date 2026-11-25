@@ -44,5 +44,10 @@ class ShieldedTest {
 
 		assertEquals(2, shielded.getHealth());
 	}
+	
+	@Test
+	void testShieldedRechazaDañoNegativo() {
+		assertThrows(IllegalArgumentException.class, () -> shielded.receiveDamage(0, 0, -1));
+	}
 
 }
