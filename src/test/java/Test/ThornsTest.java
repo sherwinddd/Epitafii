@@ -50,4 +50,13 @@ class ThornsTest {
 		assertEquals(thorns.getHealth(), 3);
 	}
 	
+	@Test 
+	void testQuanCartaMorFaDanyIgualment(){
+		Carta card = new Carta(2, 1, 2, "enemic");
+		BoardSlot enemic = ponerSlot(2, 1, card);
+		thorns.receiveDamage(5, 1, 1, tablero);
+		assertEquals(card.getHealth(), 1);
+		assertTrue(thorns.getHealth() < 0);
+	}
+	
 }
