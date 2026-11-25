@@ -22,7 +22,10 @@ class ThornsTest {
 
 	@Test
 	void testConstructor() {
-		
+		assertEquals(thorns.getHealth(), 4);
+		assertEquals(thorns.getDamage(), 2);
+		assertEquals(thorns.getCost(), 2);
+		assertEquals(thorns.getName(), "Thorns");
 	}
 	
 	/* ---------------------- test damage ------------------*/
