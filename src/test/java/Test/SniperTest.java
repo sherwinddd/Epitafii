@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import java.util.List;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -47,6 +49,10 @@ class SniperTest {
 
 	@Test
 	void testGetObjetivosSniperColumna() {
+		BoardSlot elegido = ponerSlot(3, 2, null);
+		List<BoardSlot> objetivos = cartaSniper.getObjetivos(0, 1, tablero, JUGADOR_1);
+		assertEquals(1, objetivos.size());
+		assertEquals(elegido, objetivos.get(0));
 	}
 
 }
