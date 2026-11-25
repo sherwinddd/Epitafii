@@ -39,6 +39,14 @@ class EvolvingTest {
 		assertEquals(evolving.getCost(), 2);
 		assertEquals(evolving.getName(), "Evolving");
 	}
+	
+	/* ------------------ test evolve ------------------*/
+	
+	@Test
+	void testEvolve() {
+		evolving.Evolve();
+		assertEquals(5, evolving.getDamage());
+	}
 
 
 }
