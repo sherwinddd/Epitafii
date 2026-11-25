@@ -4,6 +4,7 @@ public class Shielded extends Carta
 {
 	@Override
 	public void receiveDamage(int fil, int col, int damageTaken) {
+		if(damageTaken < 0) throw new IllegalArgumentException("no es pot fer dany negatiu");
 		if(!this.hasBeenDamaged) {
 			this.hasBeenDamaged=true;
 		}
