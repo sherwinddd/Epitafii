@@ -82,6 +82,37 @@ class MazoTest {
 		}
 		assertEquals(5, referencias.size());
 	}
+	/* -------------------------- Robo de cartas -------------------------- */
+
+	@Test
+	void testRobarCartaRespetaElOrdenDelMazo() {
+		List<Carta> iniciales = crearCartas("Living_Wall", "Wolf", "Coyote");
+		Mazo mazo = new Mazo(1, "Orden", iniciales, 2);
+
+		assertEquals("Living_Wall", mazo.robarCarta().getName());
+		assertEquals("Wolf", mazo.robarCarta().getName());
+		assertEquals("Coyote", mazo.robarCarta().getName());
+		assertTrue(mazo.getCardDeck().isEmpty());
+	}
+
+	@Test
+	void testRobarCartaConMazoVacioDevuelveNull() {
+		Mazo mazo = new Mazo(1, "Vacio", List.of(), 0);
+
+		assertNull(mazo.robarCarta());
+		assertNull(mazo.robarSacrificio());
+	}
+
+	@Test
+	void testRobarSacrificioReduceSoloLaPilaDeSacrificios() {
+		Mazo mazo = new Mazo(1, "PilasSeparadas", crearCartas("Wolf", "Coyote"), 3);
+
+		Carta sacrificio = mazo.robarSacrificio();
+
+		assertInstanceOf(Sacrificio.class, sacrificio);
+		assertEquals(2, mazo.getSacrificeCards().size());
+		assertEquals(2, mazo.getCardDeck().size());
+	}
 
 
 }
