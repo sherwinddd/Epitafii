@@ -70,6 +70,16 @@ class ThornsTest {
 	}
 	
 	@Test
+	void testCartaAmbDanyNegatiuNoRetornaDany() {
+		Carta card = new Carta(2, -1, 2, "enemic");
+		BoardSlot enemic = ponerSlot(2, 1, card);
+		thorns.receiveDamage(2, 1, -1, tablero);
+		
+		assertEquals(2, card.getHealth());
+		assertEquals(4, thorns.getHealth());
+	}
+	
+	@Test
 	void testPassarPosInvalida() {
 		assertThrows(IllegalArgumentException.class, ()->{thorns.receiveDamage(4, 1, 5, tablero);});
 	}
