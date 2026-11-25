@@ -36,5 +36,13 @@ class ShieldedTest {
 		assertEquals(3, shielded.getHealth());
 		assertTrue(shielded.getHasBeenDamaged());
 	}
+	
+	@Test
+	void testShieldedCeroNoConsumeEscudo() {
+		shielded.receiveDamage(0, 0, 0);
+		shielded.receiveDamage(0, 0, 2);
+
+		assertEquals(2, shielded.getHealth());
+	}
 
 }
