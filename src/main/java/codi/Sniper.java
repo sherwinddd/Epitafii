@@ -8,6 +8,7 @@ public class Sniper extends Carta
 {
 	@Override
 	public List<BoardSlot> getObjetivos(int miFila, int miCol, Tablero tauler, int jugador){
+		if(jugador!=1 && jugador!=-1) throw new IllegalArgumentException("jugador invalid");
 		List<BoardSlot> slots = new ArrayList<>();
 		int columnaAtac = jugador==1? 1 : 2;
 		if(columnaAtac!=miCol) return slots;
