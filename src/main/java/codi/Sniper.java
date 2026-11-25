@@ -10,7 +10,9 @@ public class Sniper extends Carta
 	public List<BoardSlot> getObjetivos(int miFila, int miCol, Tablero tauler, int jugador){
 		List<BoardSlot> slots = new ArrayList<>();
 		int columnaAtac = jugador==1? 1 : 2;
-		slots.add(tauler.getSlot(columnaAtac, miCol + jugador)); //si es j1, se suma 1, si es el 2 se escoge la columna anterior (direccion izq)
+		for(int fila=0;fila<4;fila++) {
+			slots.add(tauler.getSlot(fila, miCol + jugador)); //si es j1, se suma 1, si es el 2 se escoge la columna anterior (direccion izq)			
+		}
 		return slots;
 	}
 	
