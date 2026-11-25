@@ -27,6 +27,50 @@ public class Mazo {
             this.sacrificeCards.add(new Sacrificio());
         }
     }
+    public static Mazo cargarDesdeCsv(String decksCsvPath, int targetDeckId, CardFactory factory) throws IOException {
+        try (BufferedReader br = new BufferedReader(new FileReader(decksCsvPath))) {
+            String line = br.readLine(); // deck_id,deck_name,sacrifices,cards
+            while ((line = br.readLine()) != null) {
+                if (line.isBlank()) continue;
+                String[] parts = line.trim().split(",", 4);
+                if (parts.length < 4) continue;
+
+                int deckId = Integer.parseInt(parts[0].trim());
+                if (deckId == targetDeckId) {
+                    String deckName = parts[1].trim();
+                    int sacrifices = parts[2].trim().isEmpty()
+                            ? DEFAULT_SACRIFICES
+                            : Integer.parseInt(parts[2].trim());
+
+                    List<Carta> cartas = new ArrayList<>();
+                    String[] entries = parts[3].trim().split(";");
+                    for (String entry : entries) {
+                        String trimmed = entry.trim();
+                        if (trimmed.isEmpty()) continue;
+
+                        String[] qtyParts = trimmed.split(":");
+                        String cardName = qtyParts[0].trim();
+                        int count = qtyParts.length > 1 ? Integer.parseInt(qtyParts[1].trim()) : 1;
+
+                        for (int i = 0; i < count; i++) {
+                            cartas.add(factory.createCard(cardName));
+                        }
+                    }
+
+                    return new Mazo(deckId, deckName, cartas, sacrifices);
+                }
+            }
+        }
+        throw new IllegalArgumentException("No existe un mazo con ID " + targetDeckId + " en " + decksCsvPath);
+    }
+
+    public void barajarCartas() {
+        List<Carta> temp = new ArrayList<>(cardDeck);
+        Collections.shuffle(temp);
+        cardDeck.clear();
+        cardDeck.addAll(temp);
+    }
+
 
  
     public Carta robarCarta() {
