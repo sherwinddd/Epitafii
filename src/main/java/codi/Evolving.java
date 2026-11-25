@@ -5,6 +5,7 @@ public class Evolving extends Carta
 	public void Evolve() {
 		if (!hasEvolved) {
 				this.daño++;
+				this.vida++;
 				this.hasEvolved=true;
 			} 
 	}
