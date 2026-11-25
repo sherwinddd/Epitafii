@@ -47,6 +47,7 @@ class EvolvingTest {
 		evolving.Evolve();
 		assertEquals(3, evolving.getDamage());
 		assertEquals(5, evolving.getHealth());
+		assertTrue(evolving.hasEvolved());
 	}
 
 
