@@ -59,5 +59,14 @@ class SniperTest {
 	void testSniperPermiteEmptySlot() {
 		assertEquals(tablero.getSlot(0, 1), cartaSniper.getObjetivos(2, 2, tablero, JUGADOR_2, 0).get(0));
 	}
+	
+	//comprovem que solament ataca des de la columna 1 (en el cas de j1) o 2 (en el cas de j2)
+	@Test
+	void testSniperNoAtacaDesdeColumnaInicial() {
+		Sniper carta = new Sniper(1, 1, 1, "Sniper");
+
+		assertTrue(carta.getObjetivos(0, 0, tablero, JUGADOR_1, 2).isEmpty());
+		assertTrue(carta.getObjetivos(3, 3, tablero, JUGADOR_2, 1).isEmpty());
+	}
 
 }
