@@ -4,9 +4,12 @@ public class Evolving extends Carta
 {
 	public void Evolve() {
 		if (!hasEvolved) {
-				//logic for evolution
+				this.daño++;
+				this.vida++;
+				this.hasEvolved=true;
 			} 
-		};
+	}
+	public boolean hasEvolved() {return hasEvolved;}
 	public Evolving(int vida, int daño, int coste, String nombre)
 	{
 		super(vida, daño, coste, nombre);
