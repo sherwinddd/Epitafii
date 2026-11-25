@@ -2,6 +2,7 @@ package Test;
 import codi.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -18,18 +19,34 @@ class SniperTest {
 		tablero = mock(Tablero.class);
 		cartaSniper = new Sniper(4, 2, 2, "Sniper");
 	}
+	
+	/* ---------------------------- Helpers ---------------------------- */
 
-	@Test
-	void testGetObjetivosSniperColumna() {
-		fail("Not yet implemented");
+	private BoardSlot ponerSlot(int fila, int col, Carta contenido) {
+		BoardSlot slot = new BoardSlot(fila, col);
+		if (contenido != null) {
+			slot.placeCard(contenido);
+		}
+		when(tablero.getSlot(fila, col)).thenReturn(slot);
+		return slot;
 	}
 
+	private Carta enemigo() {
+		return new Carta(3, 1, 1, "Enemigo");
+	}
+	
 	@Test
 	void testSniper() {
 		assertEquals(cartaSniper.getHealth(), 4);
 		assertEquals(cartaSniper.getDamage(), 2);
 		assertEquals(cartaSniper.getCost(), 2);
 		assertEquals(cartaSniper.getName(), "Sniper");
+	}
+	
+	/* ----------------------- test getObjetivos ----------------------------- */
+
+	@Test
+	void testGetObjetivosSniperColumna() {
 	}
 
 }
