@@ -9,6 +9,7 @@ public class Evolving extends Carta
 				this.hasEvolved=true;
 			} 
 	}
+	public boolean hasEvolved() {return hasEvolved;}
 	public Evolving(int vida, int daño, int coste, String nombre)
 	{
 		super(vida, daño, coste, nombre);
