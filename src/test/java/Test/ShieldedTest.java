@@ -21,8 +21,11 @@ class ShieldedTest {
 	}
 
 	@Test
-	void testShielded() {
-		
+	void testConstructor() {
+		assertEquals(shielded.getHealth(), 4);
+		assertEquals(shielded.getDamage(), 2);
+		assertEquals(shielded.getCost(), 2);
+		assertEquals(shielded.getName(), "Shielded");
 	}
 
 }
