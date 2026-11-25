@@ -26,7 +26,10 @@ class SniperTest {
 
 	@Test
 	void testSniper() {
-		fail("Not yet implemented");
+		assertEquals(cartaSniper.getHealth(), 4);
+		assertEquals(cartaSniper.getDamage(), 2);
+		assertEquals(cartaSniper.getCost(), 2);
+		assertEquals(cartaSniper.getName(), "Sniper");
 	}
 
 }
