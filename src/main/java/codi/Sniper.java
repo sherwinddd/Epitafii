@@ -6,9 +6,11 @@ import java.util.ArrayList;
 
 public class Sniper extends Carta
 {
-	public List<BoardSlot> getObjetivos(int miFila, int miCol, Tablero tauler, int jugador, int filaElegida){
+	@Override
+	public List<BoardSlot> getObjetivos(int miFila, int miCol, Tablero tauler, int jugador){
 		List<BoardSlot> slots = new ArrayList<>();
-		slots.add(tauler.getSlot(filaElegida, miCol + jugador)); //si es j1, se suma 1, si es el 2 se escoge la columna anterior (direccion izq)
+		int columnaAtac = jugador==1? 1 : 2;
+		slots.add(tauler.getSlot(columnaAtac, miCol + jugador)); //si es j1, se suma 1, si es el 2 se escoge la columna anterior (direccion izq)
 		return slots;
 	}
 	
