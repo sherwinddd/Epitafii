@@ -50,7 +50,7 @@ class SniperTest {
 	@Test
 	void testGetObjetivosSniperColumna() {
 		BoardSlot elegido = ponerSlot(3, 2, null);
-		List<BoardSlot> objetivos = cartaSniper.getObjetivos(0, 1, tablero, JUGADOR_1);
+		List<BoardSlot> objetivos = cartaSniper.getObjetivos(0, 1, tablero, JUGADOR_1, 3);
 		assertEquals(1, objetivos.size());
 		assertEquals(elegido, objetivos.get(0));
 	}
