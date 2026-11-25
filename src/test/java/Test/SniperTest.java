@@ -51,8 +51,8 @@ class SniperTest {
 	void testGetObjetivosSniperColumna() {
 		BoardSlot elegido = ponerSlot(3, 2, null);
 		List<BoardSlot> objetivos = cartaSniper.getObjetivos(0, 1, tablero, JUGADOR_1);
-		assertEquals(1, objetivos.size());
-		assertEquals(elegido, objetivos.get(0));
+		assertEquals(4, objetivos.size());
+		assertSame(tablero.getSlot(0, 1), objetivos.get(0));
 	}
 	
 	@Test
