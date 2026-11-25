@@ -315,6 +315,3 @@ class MazoTest {
 		assertEquals(24, mazo.getSacrificeCards().size());
 	}
 }
-
-
-}
