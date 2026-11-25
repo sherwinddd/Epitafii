@@ -30,7 +30,7 @@ class ShieldedTest {
 	
 	@Test
 	void testShielded() {
-		shielded.receiveDamage(1);
+		shielded.receiveDamage(1,3,1);
 		assertEquals(3, shielded.getHealth());
 	}
 

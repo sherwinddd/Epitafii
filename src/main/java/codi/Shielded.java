@@ -2,9 +2,19 @@ package codi;
 
 public class Shielded extends Carta
 {
-	public void receiveDamage(int damageTaken) {vida-=damageTaken;} //to be changed
+	@Override
+	public void receiveDamage(int fil, int col, int damageTaken) {
+		if(!this.hasBeenDamaged) {
+			this.hasBeenDamaged=true;
+		}
+		else
+			this.vida -= damageTaken;
+	}
+	
 	public Shielded(int vida, int daño, int coste, String nombre)
 	{
 		super(vida, daño, coste, nombre);
+		this.hasBeenDamaged = false;
 	}
+	private boolean hasBeenDamaged;
 }
