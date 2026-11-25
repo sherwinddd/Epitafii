@@ -54,5 +54,10 @@ class SniperTest {
 		assertEquals(1, objetivos.size());
 		assertEquals(elegido, objetivos.get(0));
 	}
+	
+	@Test
+	void testSniperPermiteEmptySlot() {
+		assertEquals(tablero.getSlot(0, 1), cartaSniper.getObjetivos(2, 2, tablero, JUGADOR_2, 0).get(0));
+	}
 
 }
