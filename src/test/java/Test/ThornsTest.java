@@ -75,6 +75,7 @@ class ThornsTest {
 		BoardSlot enemic = ponerSlot(2, 1, card);
 		thorns.receiveDamage(2, 1, -1, tablero);
 		
+		assertThrows(IllegalArgumentException.class, ()->{thorns.receiveDamage(2, 1, -1, tablero);});
 		assertEquals(2, card.getHealth());
 		assertEquals(4, thorns.getHealth());
 	}
