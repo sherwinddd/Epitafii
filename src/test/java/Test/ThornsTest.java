@@ -59,4 +59,9 @@ class ThornsTest {
 		assertTrue(thorns.getHealth() < 0);
 	}
 	
+	@Test
+	void testPassarPosInvalida() {
+		assertThrows(IllegalArgumentException.class, ()->{thorns.receiveDamage(4, 1, 5, tablero);});
+	}
+	
 }
