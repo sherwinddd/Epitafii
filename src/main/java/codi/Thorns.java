@@ -3,6 +3,7 @@ package codi;
 public class Thorns extends Carta
 {
 	public void receiveDamage(int fila, int col, int damageTaken, Tablero tablero) {
+		if(fila < 0 || fila > 3 || col < 0 || col>3) throw new IllegalArgumentException("Carta fora del tauler");
 		tablero.getSlot(fila, col).recieveDamage(fila, col, 1);
 		this.vida-=damageTaken;
 	}
