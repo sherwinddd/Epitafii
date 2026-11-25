@@ -49,6 +49,15 @@ class EvolvingTest {
 		assertEquals(5, evolving.getHealth());
 		assertTrue(evolving.hasEvolved());
 	}
+	
+	@Test
+	void testEvolveSolamentMilloraUnaVegada() {
+		evolving.Evolve();
+		evolving.Evolve();
+		assertEquals(3, evolving.getDamage());
+		assertEquals(5, evolving.getHealth());
+		assertTrue(evolving.hasEvolved());
+	}
 
 
 }
