@@ -68,5 +68,11 @@ class SniperTest {
 		assertTrue(cartaSniper.getObjetivos(0, 0, tablero, JUGADOR_1).isEmpty());
 		assertTrue(cartaSniper.getObjetivos(3, 3, tablero, JUGADOR_2).isEmpty());
 	}
+	
+	@Test
+	void testSniperRebutjaDireccioInvalida() {
+		Sniper carta = new Sniper(1, 1, 1, "Sniper");
+		assertThrows(IllegalArgumentException.class,() -> carta.getObjetivos(0, 1, tablero, 0));
+	}
 
 }
