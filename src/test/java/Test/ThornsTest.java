@@ -12,8 +12,6 @@ class ThornsTest {
 
 	private Tablero tablero;
 	private Thorns thorns;
-	private static final int JUGADOR_1 = 1;
-	private static final int JUGADOR_2 = -1;
 
 	@BeforeEach
 	void setUp() {
@@ -47,7 +45,7 @@ class ThornsTest {
 	void testGetDamage() { //aquesta funcio ha de rebre dany i retornar 1 de dany a la carta que l'ha atacat
 		Carta card = new Carta(2, 1, 2, "enemic");
 		BoardSlot enemic = ponerSlot(2, 1, card);
-		thorns.getDamage(2, 1, 1, tablero);
+		thorns.receiveDamage(2, 1, 1, tablero);
 		assertEquals(card.getHealth(), 1);
 		assertEquals(thorns.getHealth(), 3);
 	}
