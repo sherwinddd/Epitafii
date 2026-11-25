@@ -44,6 +44,13 @@ class MazoTest {
 	}
 	
 	/* ---------------------------- Helpers ---------------------------- */
+	
+	/** Crea un archivo mazos.csv temporal con el contenido indicado. */
+	private Path crearMazosCsvTemporal(String contenido) throws IOException {
+		Path file = tempDir.resolve("mazos_test.csv");
+		Files.writeString(file, contenido);
+		return file;
+	}
 
 	/** Devuelve una lista de cartas reales creadas con la factory a partir de sus nombres. */
 	private List<Carta> crearCartas(String... nombres) {
