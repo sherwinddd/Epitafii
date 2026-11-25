@@ -10,7 +10,7 @@ public class Shielded extends Carta
 		else
 			this.vida -= damageTaken;
 	}
-	
+	public boolean getHasBeenDamaged() {return this.hasBeenDamaged;}
 	public Shielded(int vida, int daño, int coste, String nombre)
 	{
 		super(vida, daño, coste, nombre);
