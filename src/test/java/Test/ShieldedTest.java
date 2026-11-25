@@ -32,6 +32,9 @@ class ShieldedTest {
 	void testShielded() {
 		shielded.receiveDamage(1,3,1);
 		assertEquals(4, shielded.getHealth());
+		shielded.receiveDamage(1,3,1);
+		assertEquals(3, shielded.getHealth());
+		assertTrue(shielded.getHasBeenDamaged());
 	}
 
 }
