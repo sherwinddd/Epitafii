@@ -4,10 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/**
- * ITERACIÓN 1 (verde): creación del jugador y reparto de la mano inicial.
- * Solo existe lo que los tests de esta iteración exigen.
- */
+
 public class Jugador {
 
 	public static final int JUGADOR_1 = 1;
@@ -20,6 +17,7 @@ public class Jugador {
 	private final Mazo mazoJugador;
 	private final List<Carta> hand = new ArrayList<>();
 	private int energy;
+	private boolean haRobado;             
 	private boolean manoRepartida;
 
 	public Jugador(int id, Mazo mazo) {
@@ -37,6 +35,7 @@ public class Jugador {
 	public Mazo getMazo() { return mazoJugador; }
 	/** Vista de solo lectura: la mano solo se modifica a través de los métodos de Jugador. */
 	public List<Carta> getMano() { return Collections.unmodifiableList(hand); }
+	public boolean haRobadoEsteTurno() { return haRobado; }          // NUEVO
 
 	/** Columna de atrás: 0 para el jugador 1, 3 para el jugador 2. */
 	public int getColumnaInicial() {
@@ -57,5 +56,40 @@ public class Jugador {
 		for (int i = 0; i < SACRIFICIOS_INICIALES; i++)
 			hand.add(mazoJugador.robarSacrificio());
 		manoRepartida = true;
+	}
+
+	public boolean puedeRobarCarta() {
+		return !haRobado && !mazoJugador.getCardDeck().isEmpty();
+	}
+
+	public boolean puedeRobarSacrificio() {
+		return !haRobado && !mazoJugador.getSacrificeCards().isEmpty();
+	}
+
+	public Carta robarCarta() {
+		if (haRobado)
+			throw new IllegalStateException("Ya has robado una carta este turno");
+		if (mazoJugador.getCardDeck().isEmpty())
+			throw new IllegalStateException("No quedan cartas normales en el mazo");
+		return incorporarAMano(mazoJugador.robarCarta());
+	}
+
+	public Carta robarSacrificio() {
+		if (haRobado)
+			throw new IllegalStateException("Ya has robado una carta este turno");
+		if (mazoJugador.getSacrificeCards().isEmpty())
+			throw new IllegalStateException("No quedan cartas de sacrificio en el mazo");
+		return incorporarAMano(mazoJugador.robarSacrificio());
+	}
+
+	/** REFACTOR: lo que robarCarta y robarSacrificio repetían al final. */
+	private Carta incorporarAMano(Carta carta) {
+		hand.add(carta);
+		haRobado = true;
+		return carta;
+	}
+
+	public void terminarTurno() {
+		haRobado = false;
 	}
 }
