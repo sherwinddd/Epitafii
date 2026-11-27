@@ -16,6 +16,11 @@ public class Mazo {
     private final String nombre;
     private final Deque<Carta> cardDeck;
     private final Deque<Carta> sacrificeCards;
+    
+    private boolean invariante() {
+        return cardDeck != null && sacrificeCards != null
+                && sacrificeCards.stream().allMatch(c -> c instanceof Sacrificio);
+    }
 
     public Mazo(int id, String nombre, List<Carta> cartasNormales, int cantidadSacrificios) {
         this.id = id;
@@ -26,6 +31,8 @@ public class Mazo {
         for (int i = 0; i < cantidadSacrificios; i++) {
             this.sacrificeCards.add(new Sacrificio());
         }
+        
+        assert invariante();
     }
     
     public static List<Carta> parsearCartas(String campoCartas, CardFactory factory) {
@@ -69,20 +76,28 @@ public class Mazo {
     }
 
     public void barajarCartas() {
+    	int tamañoAntes = cardDeck.size();
         List<Carta> temp = new ArrayList<>(cardDeck);
         Collections.shuffle(temp);
         cardDeck.clear();
         cardDeck.addAll(temp);
+        assert cardDeck.size() == tamañoAntes && invariante();
     }
 
 
  
     public Carta robarCarta() {
-        return cardDeck.pollFirst();
+        int antes = cardDeck.size();
+        Carta robada = cardDeck.pollFirst();
+        assert cardDeck.size() == Math.max(0, antes - 1) && (robada != null) == (antes > 0);
+        return robada;
     }
 
     public Carta robarSacrificio() {
-        return sacrificeCards.pollFirst();
+    	int antes = cardDeck.size();
+        Carta robada = cardDeck.pollFirst();
+        assert cardDeck.size() == Math.max(0, antes - 1) && (robada != null) == (antes > 0);
+        return robada;
     }
 
     public int getId() { return id; }
