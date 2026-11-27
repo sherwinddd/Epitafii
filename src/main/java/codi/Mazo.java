@@ -27,6 +27,23 @@ public class Mazo {
             this.sacrificeCards.add(new Sacrificio());
         }
     }
+    
+    public static List<Carta> parsearCartas(String campoCartas, CardFactory factory) {
+    	List<Carta> cartas = new ArrayList<>();
+    	for (String entry : campoCartas.trim().split(";")) {          // bucle externo
+    		String trimmed = entry.trim();
+    		if (trimmed.isEmpty()) continue;
+
+    		String[] qtyParts = trimmed.split(":");
+    		String cardName = qtyParts[0].trim();
+    		int count = qtyParts.length > 1 ? Integer.parseInt(qtyParts[1].trim()) : 1;
+
+    		for (int i = 0; i < count; i++)                            // bucle interno
+    			cartas.add(factory.createCard(cardName));
+    	}
+    	return cartas;
+    }
+    
     public static Mazo cargarDesdeCsv(String decksCsvPath, int targetDeckId, CardFactory factory) throws IOException {
         try (BufferedReader br = new BufferedReader(new FileReader(decksCsvPath))) {
             String line = br.readLine(); // deck_id,deck_name,sacrifices,cards
@@ -42,20 +59,7 @@ public class Mazo {
                             ? DEFAULT_SACRIFICES
                             : Integer.parseInt(parts[2].trim());
 
-                    List<Carta> cartas = new ArrayList<>();
-                    String[] entries = parts[3].trim().split(";");
-                    for (String entry : entries) {
-                        String trimmed = entry.trim();
-                        if (trimmed.isEmpty()) continue;
-
-                        String[] qtyParts = trimmed.split(":");
-                        String cardName = qtyParts[0].trim();
-                        int count = qtyParts.length > 1 ? Integer.parseInt(qtyParts[1].trim()) : 1;
-
-                        for (int i = 0; i < count; i++) {
-                            cartas.add(factory.createCard(cardName));
-                        }
-                    }
+                    List<Carta> cartas = parsearCartas(parts[3], factory);   // CAMBIO
 
                     return new Mazo(deckId, deckName, cartas, sacrifices);
                 }

@@ -10,6 +10,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeEach;
@@ -89,6 +91,27 @@ class MazoTest {
 		}
 		assertEquals(5, referencias.size());
 	}
+	
+	/* ------------- Loop testing: bucle de sacrificios del constructor ------------- */
+
+	// Bucle simple: 0 (se salta), 1, 2, m (12), n-1 (23), n (24 = valor por defecto), n+1 (25)
+	@ParameterizedTest
+	@ValueSource(ints = { 0, 1, 2, 12, 23, 24, 25 })
+	void testConstructorCreaTantosSacrificiosComoSeIndica(int cantidad) {
+		Mazo mazo = new Mazo(1, "Bucle", List.of(), cantidad);
+
+		assertEquals(cantidad, mazo.getSacrificeCards().size());
+		assertTrue(mazo.getCardDeck().isEmpty());
+	}
+
+	// Valor fuera de rango: el bucle no entra y el mazo queda sin sacrificios
+	@Test
+	void testConstructorConCantidadNegativaSaltaElBucle() {
+		Mazo mazo = new Mazo(1, "Negativo", List.of(), -1);
+
+		assertTrue(mazo.getSacrificeCards().isEmpty());
+	}
+	
 	/* -------------------------- Robo de cartas -------------------------- */
 
 	@Test

@@ -27,18 +27,19 @@ public class Tablero {
     
     public void setSlot(int fila, int col, BoardSlot Slot) {this.slots[fila][col] = Slot;}
     
-    // Calculates damage for all cards
     private void calcularDaño() {
-    	//Only does so for cards in the middle columns
-    	for (int i = 0; i < ROWS; i++)
-    		for (int j = 1; j < COLS - 1; j++)
+    	calcularDaño(0, ROWS, 1, COLS - 1);        // solo las columnas centrales
+    }
+
+    // Público solo para poder probar los bucles anidados con límites variables.
+    public void calcularDaño(int filaDesde, int filaHasta, int colDesde, int colHasta) {
+    	for (int i = filaDesde; i < filaHasta; i++)
+    		for (int j = colDesde; j < colHasta; j++)
     		{
-    			//Determines player by col
     			int player = (j%2==0) ? JUGADOR_2 : JUGADOR_1;
     			int dmgDealt = slots[i][j].doDamage(slots[i][j].getObjetivos(this, player));
     			balance += dmgDealt*player;
     		}
-    	
     }
     
     //a player can only place cards in column 0 if its p1 and 3 if its p2

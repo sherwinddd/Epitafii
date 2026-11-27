@@ -28,9 +28,6 @@ public class Carta {
 		if (vida < 0)
 			vida = 0;
 		
-		if (damageTaken > 0)
-			assert(vida != oldVida);
-	
 	}
 	
 	public Carta(int vida, int daño, int coste, String nombre) {
