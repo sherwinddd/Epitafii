@@ -19,6 +19,7 @@ import codi.Tablero;
 
 class JugadorTest {
 
+	private Tablero tablero;
 	private Jugador j1;
 	private Jugador j2;
 
@@ -29,6 +30,7 @@ class JugadorTest {
 	 */
 	@BeforeEach
 	void setUp() {
+		tablero = new Tablero();
 		j1 = crearJugadorConManoRepartida(Jugador.JUGADOR_1);
 		j2 = crearJugadorConManoRepartida(Jugador.JUGADOR_2);
 	}
@@ -65,6 +67,39 @@ class JugadorTest {
 				.filter(c -> c.getCost() == coste)
 				.findFirst()
 				.orElseThrow();
+	}
+
+	private Carta sacrificioDe(Jugador j) {
+		return j.getMano().stream()
+				.filter(c -> c instanceof Sacrificio)
+				.findFirst()
+				.orElseThrow();
+	}
+
+	/** Roba un sacrificio para cumplir la regla "robar antes de actuar". */
+	private void robarParaPoderActuar(Jugador j) {
+		j.robarSacrificio();
+	}
+
+	/**
+	 * Da 'cantidad' de energía (máx. 4) colocando cartas ficticias en la columna
+	 * inicial del jugador y sacrificándolas. Requiere que el jugador ya haya robado.
+	 */
+	private void ganarEnergia(Jugador j, int cantidad) {
+		int col = j.getColumnaInicial();
+		for (int fila = 0; fila < cantidad; fila++) {
+			tablero.placeCard(fila, col, new MockCarta(1, 0, 0, "Victima"));
+			j.sacrificarDelTablero(fila, col, tablero);
+		}
+	}
+
+	private int contarCartasEnTablero() {
+		int total = 0;
+		for (int f = 0; f < Tablero.ROWS; f++)
+			for (int c = 0; c < Tablero.COLS; c++)
+				if (!tablero.getSlot(f, c).isEmpty())
+					total++;
+		return total;
 	}
 
 	/* -------------------- Constructor y estado inicial -------------------- */
@@ -226,7 +261,7 @@ class JugadorTest {
 
 		assertFalse(j.haRobadoEsteTurno());
 		assertTrue(j.getMano().isEmpty());
-		assertDoesNotThrow(() -> j.robarSacrificio()); 
+		assertDoesNotThrow(() -> j.robarSacrificio()); // aún puede robar un sacrificio
 	}
 
 	@Test
@@ -358,11 +393,336 @@ class JugadorTest {
 		assertTrue(j.puedeRobarSacrificio());
 	}
 
+	/* ---------------------------- sinCartasQueRobar ---------------------------- */
+
+	@ParameterizedTest
+	@CsvSource({ "0,0,true", "1,0,false", "0,1,false", "1,1,false", "5,5,false" })
+	void testSinCartasQueRobarSoloSiAmbasPilasEstanVacias(int normales, int sacrificios, boolean esperado) {
+		Jugador j = crearJugador(Jugador.JUGADOR_1, normales, sacrificios);
+
+		assertEquals(esperado, j.sinCartasQueRobar());
+	}
+
+	/* -------------------------- sacrificarDelTablero -------------------------- */
+
+	@Test
+	void testSacrificarDelTableroRetiraLaCartaYDaEnergia() {
+		robarParaPoderActuar(j1);
+		tablero.placeCard(0, 0, new MockCarta(1, 0, 0, "Victima"));
+
+		j1.sacrificarDelTablero(0, 0, tablero);
+
+		assertTrue(tablero.getSlot(0, 0).isEmpty());
+		assertEquals(Jugador.ENERGIA_POR_SACRIFICIO, j1.getEnergy());
+	}
+
+	@Test
+	void testSacrificarVariasCartasAcumulaEnergia() {
+		robarParaPoderActuar(j1);
+
+		ganarEnergia(j1, 3);
+
+		assertEquals(3 * Jugador.ENERGIA_POR_SACRIFICIO, j1.getEnergy());
+	}
+
+	// Frontera de pertenencia de columnas: J1 = {0,1}, J2 = {2,3}
+	@ParameterizedTest
+	@CsvSource({
+		"1,0,true", "1,1,true", "1,2,false", "1,3,false",
+		"-1,3,true", "-1,2,true", "-1,1,false", "-1,0,false" })
+	void testSacrificarSoloPermiteCartasDeColumnasPropias(int id, int col, boolean valida) {
+		Jugador j = (id == Jugador.JUGADOR_1) ? j1 : j2;
+		robarParaPoderActuar(j);
+		Carta victima = new MockCarta(1, 0, 0, "Victima");
+		tablero.placeCard(0, col, victima);
+
+		if (valida) {
+			j.sacrificarDelTablero(0, col, tablero);
+			assertTrue(tablero.getSlot(0, col).isEmpty());
+			assertEquals(Jugador.ENERGIA_POR_SACRIFICIO, j.getEnergy());
+		} else {
+			assertThrows(IllegalArgumentException.class, () -> j.sacrificarDelTablero(0, col, tablero));
+			assertSame(victima, tablero.getSlot(0, col).getCard());
+			assertEquals(0, j.getEnergy());
+		}
+	}
+
+	// Fronteras de fila: 0 y 3 son válidas
+	@ParameterizedTest
+	@ValueSource(ints = { 0, 3 })
+	void testSacrificarFuncionaEnLasFilasLimiteDelTablero(int fila) {
+		robarParaPoderActuar(j1);
+		tablero.placeCard(fila, 0, new MockCarta(1, 0, 0, "Victima"));
+
+		assertDoesNotThrow(() -> j1.sacrificarDelTablero(fila, 0, tablero));
+
+		assertEquals(Jugador.ENERGIA_POR_SACRIFICIO, j1.getEnergy());
+	}
+
+	// Fuera del tablero: justo por debajo (-1) y justo por encima (4) de cada eje
+	@ParameterizedTest
+	@CsvSource({ "-1,0", "4,0", "0,-1", "0,4", "-1,-1", "4,4" })
+	void testSacrificarLanzaExcepcionSiLaCasillaEstaFueraDelTablero(int fila, int col) {
+		robarParaPoderActuar(j1);
+
+		assertThrows(IllegalArgumentException.class, () -> j1.sacrificarDelTablero(fila, col, tablero));
+
+		assertEquals(0, j1.getEnergy());
+	}
+
+	@Test
+	void testSacrificarCasillaVaciaLanzaExcepcionYNoDaEnergia() {
+		robarParaPoderActuar(j1);
+
+		assertThrows(IllegalStateException.class, () -> j1.sacrificarDelTablero(0, 0, tablero));
+
+		assertEquals(0, j1.getEnergy());
+	}
+
+	@Test
+	void testSacrificarSinHaberRobadoLanzaExcepcion() {
+		Carta victima = new MockCarta(1, 0, 0, "Victima");
+		tablero.placeCard(0, 0, victima);
+
+		assertThrows(IllegalStateException.class, () -> j1.sacrificarDelTablero(0, 0, tablero));
+
+		assertSame(victima, tablero.getSlot(0, 0).getCard());
+		assertEquals(0, j1.getEnergy());
+	}
+
+	@Test
+	void testSacrificarSinHaberRobadoEsPosibleSiYaNoQuedanCartasQueRobar() {
+		Jugador j = crearJugador(Jugador.JUGADOR_1, 0, 0);
+		tablero.placeCard(0, 0, new MockCarta(1, 0, 0, "Victima"));
+
+		assertDoesNotThrow(() -> j.sacrificarDelTablero(0, 0, tablero));
+
+		assertEquals(Jugador.ENERGIA_POR_SACRIFICIO, j.getEnergy());
+	}
+
+	/* ------------------------------- puedeJugar ------------------------------- */
+
+	// (coste, energía, resultado). Frontera: coste == energía es válido, coste == energía + 1 no.
+	@ParameterizedTest
+	@CsvSource({
+		"0,0,true", "1,0,false", "1,1,true", "1,2,true",
+		"2,1,false", "2,2,true", "2,3,true", "3,2,false", "3,3,true" })
+	void testPuedeJugarSegunCosteYEnergia(int coste, int energia, boolean esperado) {
+		robarParaPoderActuar(j1);
+		ganarEnergia(j1, energia);
+
+		assertEquals(esperado, j1.puedeJugar(cartaConCoste(j1, coste)));
+	}
+
+	@Test
+	void testPuedeJugarEsFalsoConCartaNull() {
+		robarParaPoderActuar(j1);
+
+		assertFalse(j1.puedeJugar(null));
+	}
+
+	@Test
+	void testPuedeJugarEsFalsoConCartaQueNoEstaEnLaMano() {
+		robarParaPoderActuar(j1);
+
+		assertFalse(j1.puedeJugar(new MockCarta(1, 1, 0, "Ajena")));
+	}
+
+	@Test
+	void testPuedeJugarEsFalsoSiNoSeHaRobado() {
+		assertFalse(j1.puedeJugar(sacrificioDe(j1)));
+	}
+
+	@Test
+	void testPuedeJugarSinHaberRobadoEsVerdaderoSiNoQuedanCartasQueRobar() {
+		Jugador j = crearJugador(Jugador.JUGADOR_1, 3, 1);
+		j.repartirManoInicial(); // vacía ambas pilas
+		assertTrue(j.sinCartasQueRobar());
+
+		assertTrue(j.puedeJugar(sacrificioDe(j)));
+	}
+
+	/* ------------------------------- jugarCarta ------------------------------- */
+
+	@Test
+	void testJugarSacrificioGratisLoColocaEnLaColumnaInicialDelJugador1() {
+		robarParaPoderActuar(j1);
+		Carta sacrificio = sacrificioDe(j1);
+		int manoAntes = j1.getMano().size();
+
+		j1.jugarCarta(sacrificio, 2, tablero);
+
+		assertSame(sacrificio, tablero.getSlot(2, 0).getCard());
+		assertEquals(manoAntes - 1, j1.getMano().size());
+		assertFalse(j1.getMano().contains(sacrificio));
+		assertEquals(0, j1.getEnergy());
+	}
+
+	@Test
+	void testJugarCartaDelJugador2LaColocaEnLaUltimaColumna() {
+		robarParaPoderActuar(j2);
+		Carta sacrificio = sacrificioDe(j2);
+
+		j2.jugarCarta(sacrificio, 1, tablero);
+
+		assertSame(sacrificio, tablero.getSlot(1, 3).getCard());
+		assertTrue(tablero.getSlot(1, 0).isEmpty());
+	}
+
+	@Test
+	void testJugarCartaSoloOcupaUnaCasilla() {
+		robarParaPoderActuar(j1);
+
+		j1.jugarCarta(sacrificioDe(j1), 1, tablero);
+
+		assertEquals(1, contarCartasEnTablero());
+	}
+
+	// Misma tabla de frontera que puedeJugar: coste == energía deja la energía a 0
+	@ParameterizedTest
+	@CsvSource({
+		"0,0,true", "1,0,false", "1,1,true", "1,3,true",
+		"2,1,false", "2,2,true", "3,2,false", "3,3,true" })
+	void testJugarCartaSegunCosteYEnergia(int coste, int energia, boolean posible) {
+		robarParaPoderActuar(j1);
+		ganarEnergia(j1, energia);
+		Carta carta = cartaConCoste(j1, coste);
+
+		if (posible) {
+			j1.jugarCarta(carta, 0, tablero);
+			assertEquals(energia - coste, j1.getEnergy());
+			assertSame(carta, tablero.getSlot(0, 0).getCard());
+			assertFalse(j1.getMano().contains(carta));
+		} else {
+			assertThrows(IllegalStateException.class, () -> j1.jugarCarta(carta, 0, tablero));
+			// un intento fallido no cambia nada
+			assertEquals(energia, j1.getEnergy());
+			assertTrue(tablero.getSlot(0, 0).isEmpty());
+			assertTrue(j1.getMano().contains(carta));
+		}
+	}
+
+	@ParameterizedTest
+	@ValueSource(ints = { 0, 1, 2, 3 })
+	void testJugarCartaFuncionaEnTodasLasFilasValidas(int fila) {
+		robarParaPoderActuar(j1);
+		Carta sacrificio = sacrificioDe(j1);
+
+		j1.jugarCarta(sacrificio, fila, tablero);
+
+		assertSame(sacrificio, tablero.getSlot(fila, 0).getCard());
+	}
+
+	@ParameterizedTest
+	@ValueSource(ints = { -1, 4, Integer.MIN_VALUE, Integer.MAX_VALUE })
+	void testJugarCartaLanzaExcepcionSiLaFilaEstaFueraDelTablero(int fila) {
+		robarParaPoderActuar(j1);
+		Carta sacrificio = sacrificioDe(j1);
+
+		assertThrows(IllegalArgumentException.class, () -> j1.jugarCarta(sacrificio, fila, tablero));
+
+		assertTrue(j1.getMano().contains(sacrificio));
+		assertEquals(0, contarCartasEnTablero());
+	}
+
+	@Test
+	void testJugarCartaEnCasillaOcupadaLanzaExcepcionYNoCobraEnergia() {
+		robarParaPoderActuar(j1);
+		ganarEnergia(j1, 2);
+		Carta ocupante = new MockCarta(1, 1, 0, "Ocupante");
+		tablero.placeCard(2, 0, ocupante);
+		Carta media = cartaConCoste(j1, 2);
+
+		assertThrows(IllegalStateException.class, () -> j1.jugarCarta(media, 2, tablero));
+
+		assertSame(ocupante, tablero.getSlot(2, 0).getCard());
+		assertEquals(2, j1.getEnergy());
+		assertTrue(j1.getMano().contains(media));
+	}
+
+	@Test
+	void testJugarCartaSinHaberRobadoLanzaExcepcion() {
+		Carta sacrificio = sacrificioDe(j1);
+
+		assertThrows(IllegalStateException.class, () -> j1.jugarCarta(sacrificio, 0, tablero));
+
+		assertTrue(j1.getMano().contains(sacrificio));
+		assertTrue(tablero.getSlot(0, 0).isEmpty());
+	}
+
+	@Test
+	void testJugarCartaSinHaberRobadoEsPosibleSiYaNoQuedanCartasQueRobar() {
+		Jugador j = crearJugador(Jugador.JUGADOR_1, 3, 1);
+		j.repartirManoInicial(); // vacía ambas pilas
+		Carta sacrificio = sacrificioDe(j);
+
+		assertDoesNotThrow(() -> j.jugarCarta(sacrificio, 0, tablero));
+
+		assertSame(sacrificio, tablero.getSlot(0, 0).getCard());
+	}
+
+	@Test
+	void testJugarCartaQueNoEstaEnLaManoLanzaExcepcion() {
+		robarParaPoderActuar(j1);
+		Carta ajena = new MockCarta(1, 1, 0, "Ajena");
+
+		assertThrows(IllegalArgumentException.class, () -> j1.jugarCarta(ajena, 0, tablero));
+
+		assertTrue(tablero.getSlot(0, 0).isEmpty());
+	}
+
+	@Test
+	void testJugarCartaNullLanzaExcepcion() {
+		robarParaPoderActuar(j1);
+
+		assertThrows(IllegalArgumentException.class, () -> j1.jugarCarta(null, 0, tablero));
+	}
+
+	@Test
+	void testJugarLaMismaCartaDosVecesLanzaExcepcion() {
+		robarParaPoderActuar(j1);
+		Carta sacrificio = sacrificioDe(j1);
+		j1.jugarCarta(sacrificio, 0, tablero);
+
+		assertThrows(IllegalArgumentException.class, () -> j1.jugarCarta(sacrificio, 1, tablero));
+
+		assertEquals(1, contarCartasEnTablero());
+	}
+
+	@Test
+	void testJugarVariasCartasEnUnTurnoDescuentaLaEnergiaDeCadaUna() {
+		robarParaPoderActuar(j1);
+		ganarEnergia(j1, 3);
+
+		j1.jugarCarta(cartaConCoste(j1, 1), 0, tablero);
+		j1.jugarCarta(cartaConCoste(j1, 2), 1, tablero);
+
+		assertEquals(0, j1.getEnergy());
+		assertEquals(2, contarCartasEnTablero());
+	}
+
 	/* ------------------------------ terminarTurno ------------------------------ */
 
 	@Test
+	void testTerminarTurnoPierdeLaEnergiaSobrante() {
+		robarParaPoderActuar(j1);
+		ganarEnergia(j1, 2);
+
+		j1.terminarTurno();
+
+		assertEquals(0, j1.getEnergy());
+	}
+
+	@Test
+	void testTerminarTurnoConEnergiaCeroLaDejaEnCero() {
+		j1.terminarTurno();
+
+		assertEquals(0, j1.getEnergy());
+	}
+
+	@Test
 	void testTerminarTurnoPermiteVolverARobar() {
-		j1.robarSacrificio();
+		robarParaPoderActuar(j1);
 		assertTrue(j1.haRobadoEsteTurno());
 
 		j1.terminarTurno();
@@ -372,7 +732,7 @@ class JugadorTest {
 
 	@Test
 	void testTerminarTurnoNoModificaLaMano() {
-		j1.robarSacrificio();
+		robarParaPoderActuar(j1);
 		int manoAntes = j1.getMano().size();
 
 		j1.terminarTurno();
@@ -382,11 +742,36 @@ class JugadorTest {
 
 	@Test
 	void testTerminarTurnoDosVecesSeguidasEsIdempotente() {
-		j1.robarSacrificio();
+		robarParaPoderActuar(j1);
+		ganarEnergia(j1, 1);
 
 		j1.terminarTurno();
 		j1.terminarTurno();
 
+		assertEquals(0, j1.getEnergy());
 		assertFalse(j1.haRobadoEsteTurno());
+	}
+
+	/* --------------------- Integración: un turno completo --------------------- */
+
+	@Test
+	void testTurnoCompletoRobarJugarSacrificioSacrificarYJugarCartaConCoste() {
+		j1.robarSacrificio();
+		Carta sacrificio = sacrificioDe(j1);
+
+		j1.jugarCarta(sacrificio, 0, tablero);          // gratis
+		j1.sacrificarDelTablero(0, 0, tablero);         // +1 de energía, la casilla queda libre
+		assertEquals(1, j1.getEnergy());
+
+		Carta barata = cartaConCoste(j1, 1);
+		j1.jugarCarta(barata, 0, tablero);              // cuesta 1
+
+		assertEquals(0, j1.getEnergy());
+		assertSame(barata, tablero.getSlot(0, 0).getCard());
+		assertEquals(3, j1.getMano().size());
+
+		j1.terminarTurno();
+		assertFalse(j1.haRobadoEsteTurno());
+		assertEquals(0, j1.getEnergy());
 	}
 }
