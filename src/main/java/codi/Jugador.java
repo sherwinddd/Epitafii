@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-
 public class Jugador {
 
 	public static final int JUGADOR_1 = 1;
@@ -12,12 +11,13 @@ public class Jugador {
 
 	public static final int NORMALES_INICIALES = 3;
 	public static final int SACRIFICIOS_INICIALES = 1;
-
+	public static final int ENERGIA_POR_SACRIFICIO = 1;              
+	
 	private final int id;                 // JUGADOR_1 o JUGADOR_2 (también es su dirección de ataque)
 	private final Mazo mazoJugador;
 	private final List<Carta> hand = new ArrayList<>();
 	private int energy;
-	private boolean haRobado;             
+	private boolean haRobado;             // solo se puede robar una carta por turno
 	private boolean manoRepartida;
 
 	public Jugador(int id, Mazo mazo) {
@@ -35,7 +35,7 @@ public class Jugador {
 	public Mazo getMazo() { return mazoJugador; }
 	/** Vista de solo lectura: la mano solo se modifica a través de los métodos de Jugador. */
 	public List<Carta> getMano() { return Collections.unmodifiableList(hand); }
-	public boolean haRobadoEsteTurno() { return haRobado; }          // NUEVO
+	public boolean haRobadoEsteTurno() { return haRobado; }
 
 	/** Columna de atrás: 0 para el jugador 1, 3 para el jugador 2. */
 	public int getColumnaInicial() {
@@ -57,6 +57,8 @@ public class Jugador {
 			hand.add(mazoJugador.robarSacrificio());
 		manoRepartida = true;
 	}
+
+	// ---------- Robar (una sola vez por turno) ----------
 
 	public boolean puedeRobarCarta() {
 		return !haRobado && !mazoJugador.getCardDeck().isEmpty();
@@ -82,14 +84,73 @@ public class Jugador {
 		return incorporarAMano(mazoJugador.robarSacrificio());
 	}
 
-	/** REFACTOR: lo que robarCarta y robarSacrificio repetían al final. */
 	private Carta incorporarAMano(Carta carta) {
 		hand.add(carta);
 		haRobado = true;
 		return carta;
 	}
 
+	public boolean sinCartasQueRobar() {
+		return mazoJugador.getCardDeck().isEmpty() && mazoJugador.getSacrificeCards().isEmpty();
+	}
+
+	private void comprobarHaRobado() {
+		if (!haRobado && !sinCartasQueRobar())
+			throw new IllegalStateException("Debes robar una carta antes de jugar");
+	}
+
+	/** Sacrifica una carta propia que ya está en el tablero a cambio de energía. */
+	public void sacrificarDelTablero(int fila, int col, Tablero tablero) {
+		comprobarHaRobado();
+		if (fila < 0 || fila >= Tablero.ROWS || col < 0 || col >= Tablero.COLS)
+			throw new IllegalArgumentException("Casilla fuera del tablero");
+		if (!esColumnaPropia(col))
+			throw new IllegalArgumentException("Solo puedes sacrificar tus propias cartas");
+
+		BoardSlot slot = tablero.getSlot(fila, col);
+		if (slot.isEmpty())
+			throw new IllegalStateException("No hay ninguna carta en esa casilla");
+
+		slot.removeCard();
+		energy += ENERGIA_POR_SACRIFICIO;
+	}
+
+	/** J1 es dueño de las columnas 0 y 1, J2 de la 2 y la 3 (igual que en Tablero.calcularDaño). */
+	private boolean esColumnaPropia(int col) {
+		return (id == JUGADOR_1) ? col <= 1 : col >= 2;
+	}
+
+	public boolean puedeJugar(Carta carta) {
+		return carta != null && hand.contains(carta) && carta.getCost() <= energy
+				&& (haRobado || sinCartasQueRobar());
+	}
+
+	/**
+	 * Coloca una carta de la mano en la columna de atrás del jugador (la fila la elige él).
+	 * Se valida TODO antes de modificar nada, así un intento fallido no deja estado a medias.
+	 */
+	public void jugarCarta(Carta carta, int fila, Tablero tablero) {
+		comprobarHaRobado();
+		if (!hand.contains(carta))
+			throw new IllegalArgumentException("Esa carta no está en tu mano");
+		if (carta.getCost() > energy)
+			throw new IllegalStateException("Energía insuficiente: coste " + carta.getCost()
+					+ ", tienes " + energy);
+		if (fila < 0 || fila >= Tablero.ROWS)
+			throw new IllegalArgumentException("Fila fuera del tablero");
+		if (!tablero.getSlot(fila, getColumnaInicial()).isEmpty())
+			throw new IllegalStateException("Esa casilla ya está ocupada");
+
+		tablero.placeCard(fila, getColumnaInicial(), carta);
+		hand.remove(carta);
+		energy -= carta.getCost();
+	}
+
+	// ---------- Turno ----------
+
+	/** Al terminar el turno la energía sobrante se pierde y se puede volver a robar. */
 	public void terminarTurno() {
+		energy = 0;                   
 		haRobado = false;
 	}
 }
