@@ -19,6 +19,15 @@ public class Jugador {
 	private int energy;
 	private boolean haRobado;             // solo se puede robar una carta por turno
 	private boolean manoRepartida;
+	
+	/** INVARIANTE DE CLASE: id ∈ {1,-1}, mazo ≠ null, energía ≥ 0, mano sin null ni repetidas. */
+	private boolean invariante() {
+	    return (id == JUGADOR_1 || id == JUGADOR_2)
+	            && mazoJugador != null
+	            && energy >= 0
+	            && !hand.contains(null)
+	            && hand.stream().distinct().count() == hand.size();
+	}
 
 	public Jugador(int id, Mazo mazo) {
 		if (id != JUGADOR_1 && id != JUGADOR_2)
@@ -28,6 +37,8 @@ public class Jugador {
 		this.id = id;
 		this.mazoJugador = mazo;
 		this.energy = 0;
+		
+		assert invariante();
 	}
 
 	public int getId() { return id; }
@@ -49,13 +60,19 @@ public class Jugador {
 		if (mazoJugador.getCardDeck().size() < NORMALES_INICIALES
 				|| mazoJugador.getSacrificeCards().size() < SACRIFICIOS_INICIALES)
 			throw new IllegalStateException("El mazo no tiene cartas suficientes para la mano inicial");
-
+		
+		int manoAntes = hand.size();
+		
 		mazoJugador.barajarCartas();
 		for (int i = 0; i < NORMALES_INICIALES; i++)
 			hand.add(mazoJugador.robarCarta());
 		for (int i = 0; i < SACRIFICIOS_INICIALES; i++)
 			hand.add(mazoJugador.robarSacrificio());
 		manoRepartida = true;
+		
+		assert hand.size() == manoAntes + NORMALES_INICIALES + SACRIFICIOS_INICIALES && invariante();
+		
+		
 	}
 
 	// ---------- Robar (una sola vez por turno) ----------
@@ -85,9 +102,11 @@ public class Jugador {
 	}
 
 	private Carta incorporarAMano(Carta carta) {
-		hand.add(carta);
-		haRobado = true;
-		return carta;
+	    int manoAntes = hand.size();
+	    hand.add(carta);
+	    haRobado = true;
+	    assert hand.size() == manoAntes + 1 && haRobado && invariante();
+	    return carta;
 	}
 
 	public boolean sinCartasQueRobar() {
@@ -111,8 +130,12 @@ public class Jugador {
 		if (slot.isEmpty())
 			throw new IllegalStateException("No hay ninguna carta en esa casilla");
 
+		int energiaAntes = energy;
+		
 		slot.removeCard();
 		energy += ENERGIA_POR_SACRIFICIO;
+		
+		assert energy == energiaAntes + ENERGIA_POR_SACRIFICIO && slot.isEmpty() && invariante();
 	}
 
 	/** J1 es dueño de las columnas 0 y 1, J2 de la 2 y la 3 (igual que en Tablero.calcularDaño). */
@@ -141,9 +164,15 @@ public class Jugador {
 		if (!tablero.getSlot(fila, getColumnaInicial()).isEmpty())
 			throw new IllegalStateException("Esa casilla ya está ocupada");
 
+		int energiaAntes = energy;
+		int manoAntes = hand.size();
 		tablero.placeCard(fila, getColumnaInicial(), carta);
 		hand.remove(carta);
 		energy -= carta.getCost();
+		assert energy == energiaAntes - carta.getCost()
+		        && hand.size() == manoAntes - 1
+		        && tablero.getSlot(fila, getColumnaInicial()).getCard() == carta
+		        && invariante();
 	}
 
 	// ---------- Turno ----------
@@ -152,5 +181,6 @@ public class Jugador {
 	public void terminarTurno() {
 		energy = 0;                   
 		haRobado = false;
+		assert energy == 0 && !haRobado && invariante();
 	}
 }
