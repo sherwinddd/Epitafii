@@ -48,4 +48,4 @@ y un test de negativos (testConstructorConCantidadNegativaSaltaElBucle)
 |Una|1|Parametrizado|
 |Dos|2|Parametrizado|
 |M|12|Parametrizado|
-|n-1, n y n+1|23,24,25||Parametrizado|
+|n-1, n y n+1|23,24,25|Parametrizado|
