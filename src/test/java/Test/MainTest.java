@@ -69,5 +69,19 @@ class MainTest {
 		assertTrue(textoSalida().contains("Mazo del jugador 1:"));
 	}
 	
+	@Test
+	void testMostrarImprimeEstadoTableroYMano() throws IOException {
+		CardFactory factory = new CardFactory();
+		factory.loadCatalog(RUTA_CARTAS);
+		Jugador j1 = new Jugador(1, Mazo.cargarDesdeCsv(RUTA_MAZOS, 1, factory));
+		Jugador j2 = new Jugador(-1, Mazo.cargarDesdeCsv(RUTA_MAZOS, 1, factory));
+		Partida partida = new Partida(j1, j2, new Tablero());
+		partida.iniciar();
 
+		Main.mostrar(partida, salida);
+
+		String out = textoSalida();
+		assertTrue(out.contains("Jugador 1 | Energia:"));
+	
+	}
 }
