@@ -47,7 +47,7 @@ class JugadorTest {
 
 	/** Jugador con un mazo de 'normales' cartas normales y 'sacrificios' sacrificios, sin repartir. */
 	private Jugador crearJugador(int id, int normales, int sacrificios) {
-		return new Jugador(id, new Mazo(1, "Mazo_Test", crearNormales(normales), sacrificios));
+		return new Jugador(id, new MockMazo(crearNormales(normales), sacrificios));
 	}
 
 	/** Mano inicial determinista: el mazo solo tiene 3 normales, así que la mano las contiene todas. */
@@ -56,7 +56,7 @@ class JugadorTest {
 				new MockCarta(2, 1, 1, "Barata"),
 				new MockCarta(2, 1, 2, "Media"),
 				new MockCarta(2, 1, 3, "Cara"));
-		Jugador j = new Jugador(id, new Mazo(1, "Mazo_Mano", normales, 5));
+		Jugador j = new Jugador(id, new MockMazo(normales, 5));
 		j.repartirManoInicial();
 		return j;
 	}
@@ -106,7 +106,7 @@ class JugadorTest {
 
 	@Test
 	void testConstructorInicializaEstadoInicial() {
-		Mazo mazo = new Mazo(1, "M", crearNormales(3), 5);
+		MockMazo mazo = new MockMazo(crearNormales(3), 5);
 		Jugador j = new Jugador(Jugador.JUGADOR_1, mazo);
 
 		assertEquals(Jugador.JUGADOR_1, j.getId());
@@ -126,7 +126,7 @@ class JugadorTest {
 	@ParameterizedTest
 	@ValueSource(ints = { 0, 2, -2, 100, Integer.MAX_VALUE, Integer.MIN_VALUE })
 	void testConstructorLanzaExcepcionConIdInvalido(int idInvalido) {
-		Mazo mazo = new Mazo(1, "M", crearNormales(3), 5);
+		MockMazo mazo = new MockMazo(crearNormales(3), 5);
 
 		assertThrows(IllegalArgumentException.class, () -> new Jugador(idInvalido, mazo));
 	}
@@ -186,16 +186,24 @@ class JugadorTest {
 
 	@Test
 	void testRepartirManoInicialRetiraLasCartasDelMazo() {
-		assertEquals(0, j1.getMazo().getCardDeck().size());
-		assertEquals(4, j1.getMazo().getSacrificeCards().size());
+		MockMazo mazo = (MockMazo) j1.getMazo();
+		assertEquals(1, mazo.barajados);
+		assertEquals(3, mazo.robosNormales);
+		assertEquals(1, mazo.robosSacrificios);
+		assertEquals(0, mazo.getCardDeck().size());
+		assertEquals(4, mazo.getSacrificeCards().size());
 	}
 
 	@Test
 	void testRepartirManoInicialDosVecesLanzaExcepcionYNoCambiaLaMano() {
+		MockMazo mazo = (MockMazo) j1.getMazo();
 		assertThrows(IllegalStateException.class, () -> j1.repartirManoInicial());
 
+		assertEquals(1, mazo.barajados);
+		assertEquals(3, mazo.robosNormales);
+		assertEquals(1, mazo.robosSacrificios);
 		assertEquals(4, j1.getMano().size());
-		assertEquals(4, j1.getMazo().getSacrificeCards().size());
+		assertEquals(4, mazo.getSacrificeCards().size());
 	}
 
 	// Fronteras: 3 normales y 1 sacrificio es el mínimo exacto
@@ -203,25 +211,33 @@ class JugadorTest {
 	@CsvSource({ "3,1", "4,1", "3,2", "10,24" })
 	void testRepartirManoInicialFuncionaConMazoSuficiente(int normales, int sacrificios) {
 		Jugador j = crearJugador(Jugador.JUGADOR_1, normales, sacrificios);
+		MockMazo mazo = (MockMazo) j.getMazo();
 
 		j.repartirManoInicial();
 
+		assertEquals(1, mazo.barajados);
+		assertEquals(3, mazo.robosNormales);
+		assertEquals(1, mazo.robosSacrificios);
 		assertEquals(4, j.getMano().size());
-		assertEquals(normales - 3, j.getMazo().getCardDeck().size());
-		assertEquals(sacrificios - 1, j.getMazo().getSacrificeCards().size());
+		assertEquals(normales - 3, mazo.getCardDeck().size());
+		assertEquals(sacrificios - 1, mazo.getSacrificeCards().size());
 	}
 
 	@ParameterizedTest
 	@CsvSource({ "2,1", "1,5", "0,5", "3,0", "0,0", "2,0" })
 	void testRepartirManoInicialLanzaExcepcionConMazoInsuficiente(int normales, int sacrificios) {
 		Jugador j = crearJugador(Jugador.JUGADOR_1, normales, sacrificios);
+		MockMazo mazo = (MockMazo) j.getMazo();
 
 		assertThrows(IllegalStateException.class, () -> j.repartirManoInicial());
 
-		// un reparto fallido no debe dejar nada a medias
+		// un reparto fallido no debe dejar nada a medias ni llamar al mazo
+		assertEquals(0, mazo.barajados);
+		assertEquals(0, mazo.robosNormales);
+		assertEquals(0, mazo.robosSacrificios);
 		assertTrue(j.getMano().isEmpty());
-		assertEquals(normales, j.getMazo().getCardDeck().size());
-		assertEquals(sacrificios, j.getMazo().getSacrificeCards().size());
+		assertEquals(normales, mazo.getCardDeck().size());
+		assertEquals(sacrificios, mazo.getSacrificeCards().size());
 	}
 
 	/* ------------------------------ robarCarta ------------------------------ */
@@ -230,35 +246,40 @@ class JugadorTest {
 	void testRobarCartaAnadeLaPrimeraCartaDelMazoALaMano() {
 		Carta primera = new MockCarta(2, 1, 1, "Primera");
 		Carta segunda = new MockCarta(2, 1, 1, "Segunda");
-		Jugador j = new Jugador(Jugador.JUGADOR_1, new Mazo(1, "M", List.of(primera, segunda), 1));
+		MockMazo mazo = new MockMazo(List.of(primera, segunda), 1);
+		Jugador j = new Jugador(Jugador.JUGADOR_1, mazo);
 
 		Carta robada = j.robarCarta();
 
 		assertSame(primera, robada);
+		assertEquals(1, mazo.robosNormales);
 		assertEquals(1, j.getMano().size());
 		assertSame(primera, j.getMano().get(0));
-		assertEquals(1, j.getMazo().getCardDeck().size());
-		assertEquals(1, j.getMazo().getSacrificeCards().size());
+		assertEquals(1, mazo.getCardDeck().size());
+		assertEquals(1, mazo.getSacrificeCards().size());
 		assertTrue(j.haRobadoEsteTurno());
 	}
-
 	@Test
 	void testRobarCartaDosVecesEnElMismoTurnoLanzaExcepcion() {
 		Jugador j = crearJugador(Jugador.JUGADOR_1, 3, 3);
+		MockMazo mazo = (MockMazo) j.getMazo();
 		j.robarCarta();
 
 		assertThrows(IllegalStateException.class, () -> j.robarCarta());
 
+		assertEquals(1, mazo.robosNormales);
 		assertEquals(1, j.getMano().size());
-		assertEquals(2, j.getMazo().getCardDeck().size());
+		assertEquals(2, mazo.getCardDeck().size());
 	}
 
 	@Test
 	void testRobarCartaConMazoDeNormalesVacioLanzaExcepcionYNoCuentaComoRobo() {
 		Jugador j = crearJugador(Jugador.JUGADOR_1, 0, 3);
+		MockMazo mazo = (MockMazo) j.getMazo();
 
 		assertThrows(IllegalStateException.class, () -> j.robarCarta());
 
+		assertEquals(0, mazo.robosNormales);
 		assertFalse(j.haRobadoEsteTurno());
 		assertTrue(j.getMano().isEmpty());
 		assertDoesNotThrow(() -> j.robarSacrificio()); // aún puede robar un sacrificio
@@ -283,6 +304,7 @@ class JugadorTest {
 
 		assertDoesNotThrow(() -> j.robarCarta());
 
+		assertEquals(2, ((MockMazo) j.getMazo()).robosNormales);
 		assertEquals(2, j.getMano().size());
 	}
 
@@ -291,34 +313,39 @@ class JugadorTest {
 	@Test
 	void testRobarSacrificioAnadeUnSacrificioALaMano() {
 		Jugador j = crearJugador(Jugador.JUGADOR_1, 3, 3);
+		MockMazo mazo = (MockMazo) j.getMazo();
 
 		Carta robada = j.robarSacrificio();
 
 		assertInstanceOf(Sacrificio.class, robada);
+		assertEquals(1, mazo.robosSacrificios);
 		assertEquals(1, j.getMano().size());
 		assertSame(robada, j.getMano().get(0));
-		assertEquals(2, j.getMazo().getSacrificeCards().size());
-		assertEquals(3, j.getMazo().getCardDeck().size());
+		assertEquals(2, mazo.getSacrificeCards().size());
+		assertEquals(3, mazo.getCardDeck().size());
 		assertTrue(j.haRobadoEsteTurno());
 	}
 
 	@Test
 	void testRobarSacrificioDosVecesEnElMismoTurnoLanzaExcepcion() {
 		Jugador j = crearJugador(Jugador.JUGADOR_1, 3, 3);
+		MockMazo mazo = (MockMazo) j.getMazo();
 		j.robarSacrificio();
 
 		assertThrows(IllegalStateException.class, () -> j.robarSacrificio());
 
+		assertEquals(1, mazo.robosSacrificios);
 		assertEquals(1, j.getMano().size());
-		assertEquals(2, j.getMazo().getSacrificeCards().size());
+		assertEquals(2, mazo.getSacrificeCards().size());
 	}
-
 	@Test
 	void testRobarSacrificioSinSacrificiosEnElMazoLanzaExcepcion() {
 		Jugador j = crearJugador(Jugador.JUGADOR_1, 3, 0);
+		MockMazo mazo = (MockMazo) j.getMazo();
 
 		assertThrows(IllegalStateException.class, () -> j.robarSacrificio());
 
+		assertEquals(0, mazo.robosSacrificios);
 		assertFalse(j.haRobadoEsteTurno());
 		assertDoesNotThrow(() -> j.robarCarta()); // aún puede robar una normal
 	}
@@ -338,18 +365,22 @@ class JugadorTest {
 	@Test
 	void testRobarNormalYLuegoSacrificioEnElMismoTurnoLanzaExcepcion() {
 		Jugador j = crearJugador(Jugador.JUGADOR_1, 3, 3);
+		MockMazo mazo = (MockMazo) j.getMazo();
 		j.robarCarta();
 
 		assertThrows(IllegalStateException.class, () -> j.robarSacrificio());
+		assertEquals(0, mazo.robosSacrificios);
 		assertEquals(1, j.getMano().size());
 	}
 
 	@Test
 	void testRobarSacrificioYLuegoNormalEnElMismoTurnoLanzaExcepcion() {
 		Jugador j = crearJugador(Jugador.JUGADOR_1, 3, 3);
+		MockMazo mazo = (MockMazo) j.getMazo();
 		j.robarSacrificio();
 
 		assertThrows(IllegalStateException.class, () -> j.robarCarta());
+		assertEquals(0, mazo.robosNormales);
 		assertEquals(1, j.getMano().size());
 	}
 
