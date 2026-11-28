@@ -341,9 +341,11 @@ class JugadorTest {
 	@Test
 	void testRobarSacrificioSinSacrificiosEnElMazoLanzaExcepcion() {
 		Jugador j = crearJugador(Jugador.JUGADOR_1, 3, 0);
+		MockMazo mazo = (MockMazo) j.getMazo();
 
 		assertThrows(IllegalStateException.class, () -> j.robarSacrificio());
 
+		assertEquals(0, mazo.robosSacrificios);
 		assertFalse(j.haRobadoEsteTurno());
 		assertDoesNotThrow(() -> j.robarCarta()); // aún puede robar una normal
 	}
