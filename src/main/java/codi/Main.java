@@ -57,6 +57,12 @@ public class Main {
             }
             Jugador uno = elegirJugador(1, entrada, salida, mazos, factory);
             Jugador dos = elegirJugador(-1, entrada, salida, mazos, factory);
+            Partida partida = new Partida(uno, dos, new Tablero()); partida.iniciar();
+            while (partida.getGanador() == 0) {
+                mostrar(partida, salida);
+                salida.println("1 Robar normal | 2 Robar sacrificio | 3 Jugar | 4 Sacrificar | 5 Terminar turno | 0 Salir");
+            }
+            salida.println("Ganador: jugador " + (partida.getGanador() == 1 ? 1 : 2));
         } catch (NoSuchElementException e) { salida.println("Entrada finalizada. Partida cerrada."); }
         catch (IOException | IllegalArgumentException | IllegalStateException e) { salida.println("No se pudo iniciar: " + e.getMessage()); }
     }
