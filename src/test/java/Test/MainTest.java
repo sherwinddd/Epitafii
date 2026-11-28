@@ -29,7 +29,6 @@ class MainTest {
 	}
 	
 	//helpers
-	
 	private Scanner simularEntrada(String... lineas) {
 		return new Scanner(String.join("\n", lineas) + "\n");
 	}
@@ -45,6 +44,16 @@ class MainTest {
 		String descripcion = Main.describir(carta);
 
 		assertEquals("Lobo (vida 4, ataque 2, coste 1)", descripcion);
+	}
+	
+	@Test
+	void testLeerDevuelveEnteroYImprimeMensaje() {
+		Scanner entrada = simularEntrada("3");
+
+		int valor = Main.leer(entrada, salida, "Accion:");
+
+		assertEquals(3, valor);
+		assertTrue(textoSalida().contains("Accion:"));
 	}
 	
 

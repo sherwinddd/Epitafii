@@ -10,4 +10,6 @@ public class Main {
 	public static String describir(Carta carta) {
         return carta.getName() + " (vida " + carta.getHealth() + ", ataque " + carta.getDamage() + ", coste " + carta.getCost() + ")";
     }
+	
+	
 }
