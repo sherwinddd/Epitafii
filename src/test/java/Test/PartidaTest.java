@@ -38,24 +38,26 @@ class PartidaTest {
         
         
 	}
-	@Test
-	void testIniciar() {
-		fail("Not yet implemented");
-	}
-
-	@Test
-	void testGetJugadorActual() {
-		fail("Not yet implemented");
-	}
-
-	@Test
-	void testGetTablero() {
-		fail("Not yet implemented");
-	}
-
-	@Test
-	void testGetGanador() {
-		fail("Not yet implemented");
-	}
+	
+	//comprova que quan la partida ha acabat, no es permeten fer mes accions, es comprova que el guanyador es l'esperat i
+	// si s'intenta fer qualsevol accio, es llença una illegalstateexception
+	@Test void victoriaBloqueaAcciones() {
+        int[] ganadores = {1, -1};
+        for (int i = 0; i < ganadores.length; i++) {
+            int ganador = ganadores[i];
+            MockJugador uno = new MockJugador(1), dos = new MockJugador(-1);
+            uno.agotado = dos.agotado = true;
+            Tablero tablero = mock(Tablero.class);
+            when(tablero.efectuarTurno()).thenReturn(ganador);
+            Partida p = new Partida(uno, dos, tablero);
+            p.iniciar(); p.terminarTurno(); p.terminarTurno();
+            assertEquals(ganador, p.getGanador());
+            assertThrows(IllegalStateException.class, p::terminarTurno);
+            assertThrows(IllegalStateException.class, p::robarCarta);
+            assertThrows(IllegalStateException.class, p::robarSacrificio);
+            assertThrows(IllegalStateException.class, () -> p.jugarCarta(null, 0));
+            assertThrows(IllegalStateException.class, () -> p.sacrificar(0, 0));
+        }
+    }
 
 }
