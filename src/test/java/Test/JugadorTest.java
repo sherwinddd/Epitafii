@@ -304,6 +304,7 @@ class JugadorTest {
 
 		assertDoesNotThrow(() -> j.robarCarta());
 
+		assertEquals(2, ((MockMazo) j.getMazo()).robosNormales);
 		assertEquals(2, j.getMano().size());
 	}
 
