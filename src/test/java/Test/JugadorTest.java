@@ -329,14 +329,15 @@ class JugadorTest {
 	@Test
 	void testRobarSacrificioDosVecesEnElMismoTurnoLanzaExcepcion() {
 		Jugador j = crearJugador(Jugador.JUGADOR_1, 3, 3);
+		MockMazo mazo = (MockMazo) j.getMazo();
 		j.robarSacrificio();
 
 		assertThrows(IllegalStateException.class, () -> j.robarSacrificio());
 
+		assertEquals(1, mazo.robosSacrificios);
 		assertEquals(1, j.getMano().size());
-		assertEquals(2, j.getMazo().getSacrificeCards().size());
+		assertEquals(2, mazo.getSacrificeCards().size());
 	}
-
 	@Test
 	void testRobarSacrificioSinSacrificiosEnElMazoLanzaExcepcion() {
 		Jugador j = crearJugador(Jugador.JUGADOR_1, 3, 0);
