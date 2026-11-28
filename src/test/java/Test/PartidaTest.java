@@ -26,6 +26,12 @@ class PartidaTest {
         p.jugarCarta(carta, 2);
         assertSame(carta, uno.jugada); assertEquals(2, uno.fila);
         assertSame(tablero, uno.tableroRecibido);
+        
+        p.sacrificar(1, 0); assertEquals(1, uno.fila); assertEquals(0, uno.columna);
+        p.terminarTurno();
+        assertSame(dos, p.getJugadorActual()); assertEquals(1, uno.finales);
+        
+        
 	}
 	@Test
 	void testIniciar() {
