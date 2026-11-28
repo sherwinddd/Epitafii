@@ -36,7 +36,7 @@ public class Partida {
     
     public void jugarCarta(Carta carta, int fila) { comprobarActiva(); actual.jugarCarta(carta, fila, tablero); }
     
-    public void sacrificar(int fila, int columna) {}
+    public void sacrificar(int fila, int columna) { comprobarActiva(); actual.sacrificarDelTablero(fila, columna, tablero); }
     
     public void terminarTurno() {
         comprobarActiva();
