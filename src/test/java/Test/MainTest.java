@@ -28,5 +28,16 @@ class MainTest {
 		salida = new PrintStream(bufferSalida, true, StandardCharsets.UTF_8);
 	}
 	
+	//helpers
+	
+	private Scanner simularEntrada(String... lineas) {
+		return new Scanner(String.join("\n", lineas) + "\n");
+	}
+
+	private String textoSalida() {
+		return bufferSalida.toString(StandardCharsets.UTF_8);
+	}
+
+	
 
 }
