@@ -1,6 +1,6 @@
 package Test;
 
-import codi.Main;
+import codi.*;
 import java.io.*;
 import java.util.Scanner;
 import org.junit.jupiter.api.Test;
@@ -38,6 +38,14 @@ class MainTest {
 		return bufferSalida.toString(StandardCharsets.UTF_8);
 	}
 
+	@Test
+	void testDescribirFormateaCarta() {
+		Carta carta = new Carta(4, 2, 1, "Lobo");
+
+		String descripcion = Main.describir(carta);
+
+		assertEquals("Lobo (vida 4, ataque 2, coste 1)", descripcion);
+	}
 	
 
 }
