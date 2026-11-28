@@ -211,12 +211,16 @@ class JugadorTest {
 	@CsvSource({ "3,1", "4,1", "3,2", "10,24" })
 	void testRepartirManoInicialFuncionaConMazoSuficiente(int normales, int sacrificios) {
 		Jugador j = crearJugador(Jugador.JUGADOR_1, normales, sacrificios);
+		MockMazo mazo = (MockMazo) j.getMazo();
 
 		j.repartirManoInicial();
 
+		assertEquals(1, mazo.barajados);
+		assertEquals(3, mazo.robosNormales);
+		assertEquals(1, mazo.robosSacrificios);
 		assertEquals(4, j.getMano().size());
-		assertEquals(normales - 3, j.getMazo().getCardDeck().size());
-		assertEquals(sacrificios - 1, j.getMazo().getSacrificeCards().size());
+		assertEquals(normales - 3, mazo.getCardDeck().size());
+		assertEquals(sacrificios - 1, mazo.getSacrificeCards().size());
 	}
 
 	@ParameterizedTest
