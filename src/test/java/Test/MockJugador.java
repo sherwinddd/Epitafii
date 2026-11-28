@@ -13,4 +13,9 @@ public class MockJugador extends Jugador {
     
     @Override public Carta robarCarta() { robos++; haRobado = true; return null; }
     @Override public void terminarTurno() { finales++; haRobado = false; }
+    @Override public void repartirManoInicial() { repartos++; }
+    @Override public boolean haRobadoEsteTurno() { return haRobado; }
+    @Override public boolean sinCartasQueRobar() { return agotado; }
+    
+    
 }
