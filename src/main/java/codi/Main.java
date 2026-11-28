@@ -66,7 +66,12 @@ public class Main {
                         case 0 -> { salida.println("Partida cerrada sin declarar ganador."); return; }
                         case 1 -> partida.robarCarta();
                         case 2 -> partida.robarSacrificio();
-                        case 3 -> {}
+                        case 3 -> {
+                            int indice = leer(entrada, salida, "Carta de la mano (desde 1):") - 1;
+                            List<Carta> mano = partida.getJugadorActual().getMano();
+                            if (indice < 0 || indice >= mano.size()) throw new IllegalArgumentException("Carta fuera de la mano");
+                            partida.jugarCarta(mano.get(indice), leer(entrada, salida, "Fila (1-4):") - 1);
+                        }
                         case 4 -> partida.sacrificar(leer(entrada, salida, "Fila (1-4):") - 1,
                                 leer(entrada, salida, "Columna (1-4):") - 1);
                         case 5 -> partida.terminarTurno();
