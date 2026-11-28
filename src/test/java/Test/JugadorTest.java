@@ -313,14 +313,16 @@ class JugadorTest {
 	@Test
 	void testRobarSacrificioAnadeUnSacrificioALaMano() {
 		Jugador j = crearJugador(Jugador.JUGADOR_1, 3, 3);
+		MockMazo mazo = (MockMazo) j.getMazo();
 
 		Carta robada = j.robarSacrificio();
 
 		assertInstanceOf(Sacrificio.class, robada);
+		assertEquals(1, mazo.robosSacrificios);
 		assertEquals(1, j.getMano().size());
 		assertSame(robada, j.getMano().get(0));
-		assertEquals(2, j.getMazo().getSacrificeCards().size());
-		assertEquals(3, j.getMazo().getCardDeck().size());
+		assertEquals(2, mazo.getSacrificeCards().size());
+		assertEquals(3, mazo.getCardDeck().size());
 		assertTrue(j.haRobadoEsteTurno());
 	}
 
