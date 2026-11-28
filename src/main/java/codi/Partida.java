@@ -14,13 +14,17 @@ public class Partida {
         this.uno = uno; this.dos = dos; this.tablero = tablero;
     }
     
-    public void iniciar() {}
+    public void iniciar() {
+        if (iniciada) throw new IllegalStateException("La partida ya esta iniciada");
+        uno.repartirManoInicial(); dos.repartirManoInicial();
+        actual = uno; iniciada = true;
+    }
     
     private void comprobarActiva() {
         if (!iniciada || ganador != 0) throw new IllegalStateException("La partida no esta activa");
     }
     
-    //public Jugador getJugadorActual() {}
+    public Jugador getJugadorActual() { return actual; }
     
     //public Tablero getTablero() {}
     
