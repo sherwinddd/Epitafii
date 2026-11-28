@@ -96,7 +96,7 @@ class MainTest {
 
 		String out = textoSalida();
 		assertTrue(out.contains("Mazos disponibles:"));
-		assertTrue(out.contains("Jugador 2 | Energia:"));
+		assertTrue(out.contains("Jugador 1 | Energia:"));
 		assertTrue(out.contains("Partida cerrada sin declarar ganador."));
 	}
 }

@@ -61,6 +61,12 @@ public class Main {
             while (partida.getGanador() == 0) {
                 mostrar(partida, salida);
                 salida.println("1 Robar normal | 2 Robar sacrificio | 3 Jugar | 4 Sacrificar | 5 Terminar turno | 0 Salir");
+                try {
+                    switch (leer(entrada, salida, "Accion:")) {
+                        case 0 -> { salida.println("Partida cerrada sin declarar ganador."); return; }
+                        default -> salida.println("Accion desconocida");
+                    }
+                } catch (IllegalArgumentException | IllegalStateException e) { salida.println(e.getMessage()); }
             }
             salida.println("Ganador: jugador " + (partida.getGanador() == 1 ? 1 : 2));
         } catch (NoSuchElementException e) { salida.println("Entrada finalizada. Partida cerrada."); }
