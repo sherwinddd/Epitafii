@@ -17,9 +17,6 @@ class TableroTest {
 	void setUp() {
 		tablero = new Tablero();
 	}
-
-	/* ---------------------------- Helpers ---------------------------- */
-
 	/** Carta mock amb la vida i el dany indicats. Per defecte no ataca a ningú. */
 	private MockCarta nuevaCarta(int vida, int daño, String nombre) {
 		return new MockCarta(vida, daño, 1, nombre);

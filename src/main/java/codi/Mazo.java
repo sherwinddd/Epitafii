@@ -94,9 +94,9 @@ public class Mazo {
     }
 
     public Carta robarSacrificio() {
-    	int antes = cardDeck.size();
-        Carta robada = cardDeck.pollFirst();
-        assert cardDeck.size() == Math.max(0, antes - 1) && (robada != null) == (antes > 0);
+    	int antes = sacrificeCards.size();
+        Carta robada = sacrificeCards.pollFirst();
+        assert sacrificeCards.size() == Math.max(0, antes - 1) && (robada != null) == (antes > 0);
         return robada;
     }
 
