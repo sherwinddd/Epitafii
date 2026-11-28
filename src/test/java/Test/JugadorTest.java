@@ -47,7 +47,7 @@ class JugadorTest {
 
 	/** Jugador con un mazo de 'normales' cartas normales y 'sacrificios' sacrificios, sin repartir. */
 	private Jugador crearJugador(int id, int normales, int sacrificios) {
-		return new Jugador(id, new MockMazo(1, "Mazo_Test", crearNormales(normales), sacrificios));
+		return new Jugador(id, new MockMazo(crearNormales(normales), sacrificios));
 	}
 
 	/** Mano inicial determinista: el mazo solo tiene 3 normales, así que la mano las contiene todas. */
@@ -56,7 +56,7 @@ class JugadorTest {
 				new MockCarta(2, 1, 1, "Barata"),
 				new MockCarta(2, 1, 2, "Media"),
 				new MockCarta(2, 1, 3, "Cara"));
-		Jugador j = new Jugador(id, new Mazo(1, "Mazo_Mano", normales, 5));
+		Jugador j = new Jugador(id, new MockMazo(normales, 5));
 		j.repartirManoInicial();
 		return j;
 	}
