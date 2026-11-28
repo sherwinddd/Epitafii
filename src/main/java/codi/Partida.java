@@ -19,5 +19,15 @@ public class Partida {
     public Tablero getTablero() {}
     
     public int getGanador() {}
+    
+    public Carta robarCarta() {}
+    
+    public Carta robarSacrificio() {}
+    
+    public void jugarCarta(Carta carta, int fila) {}
+    
+    public void sacrificar(int fila, int columna) {}
+    
+    public void terminarTurno() {}
 
 }
