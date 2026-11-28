@@ -1,0 +1,16 @@
+package Test;
+
+import codi.*;
+import java.util.List;
+
+public class MockJugador extends Jugador {
+    public int repartos, finales, robos, sacrificios;
+    public boolean haRobado, agotado;
+    public Carta jugada;
+    public int fila, columna;
+    public Tablero tableroRecibido;
+    public MockJugador(int id) { super(id, new Mazo(1, "Prueba", List.of(), 0)); }
+    
+    @Override public Carta robarCarta() { robos++; haRobado = true; return null; }
+    @Override public void terminarTurno() { finales++; haRobado = false; }
+}
