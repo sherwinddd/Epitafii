@@ -227,13 +227,17 @@ class JugadorTest {
 	@CsvSource({ "2,1", "1,5", "0,5", "3,0", "0,0", "2,0" })
 	void testRepartirManoInicialLanzaExcepcionConMazoInsuficiente(int normales, int sacrificios) {
 		Jugador j = crearJugador(Jugador.JUGADOR_1, normales, sacrificios);
+		MockMazo mazo = (MockMazo) j.getMazo();
 
 		assertThrows(IllegalStateException.class, () -> j.repartirManoInicial());
 
-		// un reparto fallido no debe dejar nada a medias
+		// un reparto fallido no debe dejar nada a medias ni llamar al mazo
+		assertEquals(0, mazo.barajados);
+		assertEquals(0, mazo.robosNormales);
+		assertEquals(0, mazo.robosSacrificios);
 		assertTrue(j.getMano().isEmpty());
-		assertEquals(normales, j.getMazo().getCardDeck().size());
-		assertEquals(sacrificios, j.getMazo().getSacrificeCards().size());
+		assertEquals(normales, mazo.getCardDeck().size());
+		assertEquals(sacrificios, mazo.getSacrificeCards().size());
 	}
 
 	/* ------------------------------ robarCarta ------------------------------ */
