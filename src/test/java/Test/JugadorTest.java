@@ -275,9 +275,11 @@ class JugadorTest {
 	@Test
 	void testRobarCartaConMazoDeNormalesVacioLanzaExcepcionYNoCuentaComoRobo() {
 		Jugador j = crearJugador(Jugador.JUGADOR_1, 0, 3);
+		MockMazo mazo = (MockMazo) j.getMazo();
 
 		assertThrows(IllegalStateException.class, () -> j.robarCarta());
 
+		assertEquals(0, mazo.robosNormales);
 		assertFalse(j.haRobadoEsteTurno());
 		assertTrue(j.getMano().isEmpty());
 		assertDoesNotThrow(() -> j.robarSacrificio()); // aún puede robar un sacrificio
