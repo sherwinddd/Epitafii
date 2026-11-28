@@ -47,5 +47,19 @@ public class Main {
         for (int i = 0; i < jugador.getMano().size(); i++) salida.println((i + 1) + ": " + describir(jugador.getMano().get(i)));
     }
 	
+	public static void ejecutar(Scanner entrada, PrintStream salida, String cartas, String mazos) {
+        try {
+            CardFactory factory = new CardFactory(); factory.loadCatalog(cartas);
+            salida.println("Mazos disponibles:");
+            for (String linea : Files.readAllLines(Path.of(mazos)).stream().skip(1).toList()) {
+                String[] campos = linea.split(",", 4);
+                if (campos.length == 4) salida.println(campos[0] + ": " + campos[1]);
+            }
+            Jugador uno = elegirJugador(1, entrada, salida, mazos, factory);
+            Jugador dos = elegirJugador(-1, entrada, salida, mazos, factory);
+        } catch (NoSuchElementException e) { salida.println("Entrada finalizada. Partida cerrada."); }
+        catch (IOException | IllegalArgumentException | IllegalStateException e) { salida.println("No se pudo iniciar: " + e.getMessage()); }
+    }
+	
 	
 }
