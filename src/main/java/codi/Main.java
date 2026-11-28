@@ -11,5 +11,16 @@ public class Main {
         return carta.getName() + " (vida " + carta.getHealth() + ", ataque " + carta.getDamage() + ", coste " + carta.getCost() + ")";
     }
 	
+	public static int leer(Scanner entrada, PrintStream salida, String mensaje) {
+        while (true) {
+            salida.println(mensaje);
+            String linea = entrada.nextLine();
+            try { return Integer.parseInt(linea.trim()); }
+            catch (NumberFormatException e) { salida.println("Introduce un numero entero"); }
+        }
+    }
+	
+	
+	
 	
 }

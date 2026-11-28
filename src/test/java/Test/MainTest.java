@@ -56,5 +56,18 @@ class MainTest {
 		assertTrue(textoSalida().contains("Accion:"));
 	}
 	
+	@Test
+	void testElegirJugadorCreaJugadorConMazoValido() throws IOException {
+		CardFactory factory = new CardFactory();
+		factory.loadCatalog(RUTA_CARTAS);
+		Scanner entrada = simularEntrada("1");
+
+		Jugador j1 = Main.elegirJugador(1, entrada, salida, RUTA_MAZOS, factory);
+
+		assertNotNull(j1);
+		assertEquals(1, j1.getId());
+		assertTrue(textoSalida().contains("Mazo del jugador 1:"));
+	}
+	
 
 }
