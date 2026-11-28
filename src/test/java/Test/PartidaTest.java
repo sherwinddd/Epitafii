@@ -1,16 +1,20 @@
 package Test;
 
-import static org.junit.jupiter.api.Assertions.*;
-
+import codi.*;
 import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 class PartidaTest {
 
-	@Test
-	void testPartida() {
-		fail("Not yet implemented");
+	@Test 
+	void cicloYDelegacion() {
+        MockJugador uno = new MockJugador(1), dos = new MockJugador(-1);
+        Tablero tablero = mock(Tablero.class);
+        Partida p = new Partida(uno, dos, tablero);
+        assertThrows(IllegalStateException.class, p::terminarTurno);
+        assertThrows(IllegalStateException.class, p::robarCarta);
 	}
-
 	@Test
 	void testIniciar() {
 		fail("Not yet implemented");
