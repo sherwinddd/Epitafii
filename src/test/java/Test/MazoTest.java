@@ -12,6 +12,7 @@ import java.util.Set;
 
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeEach;
@@ -337,4 +338,140 @@ class MazoTest {
 		assertFalse(mazo.getCardDeck().isEmpty());
 		assertEquals(24, mazo.getSacrificeCards().size());
 	}
+	
+
+		/* ------------- Ampliación barajarCartas ------------- */
+
+		@Test
+		void testBarajarMazoVacioNoFallaYSigueVacio() {
+			Mazo mazo = new Mazo(1, "Vacio", List.of(), 0);
+
+			assertDoesNotThrow(() -> mazo.barajarCartas());
+
+			assertTrue(mazo.getCardDeck().isEmpty());
+		}
+
+		@Test
+		void testBarajarMazoDeUnaCartaLaMantiene() {
+			List<Carta> iniciales = crearCartas("Wolf");
+			Mazo mazo = new Mazo(1, "Una", iniciales, 0);
+
+			mazo.barajarCartas();
+
+			assertEquals(1, mazo.getCardDeck().size());
+			assertSame(iniciales.get(0), mazo.robarCarta());
+		}
+
+		/* ------------- cargarDesdeCsv ------------- */
+
+		private static final String CSV_TRES_MAZOS = String.join("\n",
+				"deck_id,deck_name,sacrifices,cards",
+				"1,Primero,24,Wolf",
+				"2,Medio,10,Wolf:2;Turtle",
+				"3,Ultimo,5,Coyote");
+
+		// Fronteras: primer mazo, mazo intermedio y último mazo del archivo
+		@ParameterizedTest
+		@CsvSource({ "1,Primero,1,24", "2,Medio,3,10", "3,Ultimo,1,5" })
+		void testCargarDesdeCsvEncuentraElMazoEnCualquierPosicion(int id, String nombre, int normales,
+				int sacrificios) throws IOException {
+			Path csv = crearMazosCsvTemporal(CSV_TRES_MAZOS);
+
+			Mazo mazo = Mazo.cargarDesdeCsv(csv.toString(), id, factory);
+
+			assertEquals(id, mazo.getId());
+			assertEquals(nombre, mazo.getNombre());
+			assertEquals(normales, mazo.getCardDeck().size());
+			assertEquals(sacrificios, mazo.getSacrificeCards().size());
+		}
+
+		@Test
+		void testCargarDesdeCsvIgnoraLineasEnBlancoYLineasIncompletas() throws IOException {
+			Path csv = crearMazosCsvTemporal(String.join("\n",
+					"deck_id,deck_name,sacrifices,cards",
+					"",
+					"1,Incompleto,24",   // menos de 4 campos
+					"   ",
+					"2,Valido,24,Wolf"));
+
+			Mazo mazo = Mazo.cargarDesdeCsv(csv.toString(), 2, factory);
+
+			assertEquals("Valido", mazo.getNombre());
+		}
+
+		@Test
+		void testCargarDesdeCsvLanzaExcepcionSiLaLineaDelMazoEstaIncompleta() throws IOException {
+			Path csv = crearMazosCsvTemporal(String.join("\n",
+					"deck_id,deck_name,sacrifices,cards",
+					"1,Incompleto,24"));
+
+			assertThrows(IllegalArgumentException.class,
+					() -> Mazo.cargarDesdeCsv(csv.toString(), 1, factory));
+		}
+
+		@Test
+		void testCargarDesdeCsvConSoloLaCabeceraLanzaExcepcion() throws IOException {
+			Path csv = crearMazosCsvTemporal("deck_id,deck_name,sacrifices,cards");
+
+			assertThrows(IllegalArgumentException.class,
+					() -> Mazo.cargarDesdeCsv(csv.toString(), 1, factory));
+		}
+
+		@Test
+		void testCargarDesdeCsvConIdNoNumericoLanzaNumberFormatException() throws IOException {
+			Path csv = crearMazosCsvTemporal(String.join("\n",
+					"deck_id,deck_name,sacrifices,cards",
+					"abc,Roto,24,Wolf"));
+
+			assertThrows(NumberFormatException.class,
+					() -> Mazo.cargarDesdeCsv(csv.toString(), 1, factory));
+		}
+
+		// Frontera: 0 sacrificios explícitos no es lo mismo que columna vacía (que da 24)
+		@Test
+		void testCargarDesdeCsvConCeroSacrificiosNoUsaElValorPorDefecto() throws IOException {
+			Path csv = crearMazosCsvTemporal(String.join("\n",
+					"deck_id,deck_name,sacrifices,cards",
+					"1,SinSacrificios,0,Wolf"));
+
+			Mazo mazo = Mazo.cargarDesdeCsv(csv.toString(), 1, factory);
+
+			assertTrue(mazo.getSacrificeCards().isEmpty());
+		}
+
+		/* ------------- Ampliación caja negra: parsearCartas (bucles anidados) ------------- */
+
+		@Test
+		void testParsearCartasConCampoVacioDevuelveListaVacia() {
+			assertTrue(Mazo.parsearCartas("", factory).isEmpty());
+		}
+
+		// entradas x cantidad: 1 entrada sin cantidad, cantidad 0/1/2, varias entradas, entradas vacías, cantidad negativa
+		@ParameterizedTest
+		@CsvSource({
+			"Wolf,1", "Wolf:0,0", "Wolf:1,1", "Wolf:2,2", "Wolf:2;Turtle,3",
+			"Wolf;Turtle;Coyote,3", "Wolf:2;;Turtle:3,5", "Wolf:2;,2", ";Wolf,1", "Wolf:-1,0" })
+		void testParsearCartasCuentaLasCartasEsperadas(String campo, int esperadas) {
+			assertEquals(esperadas, Mazo.parsearCartas(campo, factory).size());
+		}
+
+		@Test
+		void testParsearCartasRespetaElOrdenYRecortaEspacios() {
+			List<Carta> cartas = Mazo.parsearCartas(" Wolf : 2 ; Turtle ", factory);
+
+			assertEquals(3, cartas.size());
+			assertEquals("Wolf", cartas.get(0).getName());
+			assertEquals("Wolf", cartas.get(1).getName());
+			assertEquals("Turtle", cartas.get(2).getName());
+		}
+
+		@Test
+		void testParsearCartasConCantidadNoNumericaLanzaNumberFormatException() {
+			assertThrows(NumberFormatException.class, () -> Mazo.parsearCartas("Wolf:x", factory));
+		}
+
+		@Test
+		void testParsearCartasConCartaDesconocidaLanzaExcepcion() {
+			assertThrows(IllegalArgumentException.class, () -> Mazo.parsearCartas("Wolf;Inventada", factory));
+		}
 }

@@ -3,6 +3,9 @@ package Test;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+
 
 import org.junit.jupiter.api.BeforeEach;
 import codi.*;
@@ -78,5 +81,43 @@ class ThornsTest {
 	void testPassarPosInvalida() {
 		assertThrows(IllegalArgumentException.class, ()->{thorns.receiveDamage(4, 1, 5, tablero);});
 	}
+	
+	// Fronteras del tablero: las esquinas son posiciones válidas
+		@ParameterizedTest
+		@CsvSource({ "0,0", "0,3", "3,0", "3,3" })
+		void testThornsAceptaCoordenadasEnLasEsquinas(int fila, int col) {
+			Tablero real = new Tablero();
+			Carta atacante = new Carta(2, 1, 1, "Atacante");
+			real.placeCard(fila, col, atacante);
+
+			thorns.receiveDamage(fila, col, 1, real);
+
+			assertEquals(1, atacante.getHealth());
+			assertEquals(3, thorns.getHealth());
+		}
+
+		// Fronteras del tablero: -1 y 4 en cada eje
+		@ParameterizedTest
+		@CsvSource({ "-1,1", "4,1", "1,-1", "1,4" })
+		void testThornsLanzaExcepcionConCoordenadasFueraDelTablero(int fila, int col) {
+			assertThrows(IllegalArgumentException.class,
+					() -> thorns.receiveDamage(fila, col, 1, new Tablero()));
+
+			assertEquals(4, thorns.getHealth());
+		}
+
+		// Partición: el atacante tiene escudo, así que el daño de vuelta solo gasta el escudo
+		@Test
+		void testThornsContraAtacanteConEscudoSoloGastaElEscudo() {
+			Tablero real = new Tablero();
+			Shielded atacante = new Shielded(3, 1, 1, "Escudero");
+			real.placeCard(1, 1, atacante);
+
+			thorns.receiveDamage(1, 1, 1, real);
+
+			assertEquals(3, atacante.getHealth());
+			assertTrue(atacante.getHasBeenDamaged());
+			assertEquals(3, thorns.getHealth());
+		}
 	
 }

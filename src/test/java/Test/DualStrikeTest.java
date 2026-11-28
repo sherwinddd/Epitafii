@@ -6,6 +6,9 @@ import static org.mockito.Mockito.*;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import codi.BoardSlot;
 import codi.Carta;
@@ -90,6 +93,32 @@ class DualStrikeTest {
 		assertSame(diagSuperior, objetivos.get(0));
 	}
 	
+	// Cualquier jugador distinto de 1 y -1 es inválido (fronteras: 0, 2, -2)
+		@ParameterizedTest
+		@ValueSource(ints = { 0, 2, -2, 100 })
+		void testGetObjetivosRechazaJugadoresInvalidos(int jugador) {
+			assertThrows(IllegalArgumentException.class,
+					() -> cartaDual.getObjetivos(1, 1, new Tablero(), jugador));
+		}
+
+		// Columna de borde: la columna objetivo cae fuera del tablero, así que no hay objetivos
+		@Test
+		void testGetObjetivosJ1EnUltimaColumnaDevuelveListaVacia() {
+			assertTrue(cartaDual.getObjetivos(1, 3, new Tablero(), JUGADOR_1).isEmpty());
+		}
+
+		@Test
+		void testGetObjetivosJ2EnPrimeraColumnaDevuelveListaVacia() {
+			assertTrue(cartaDual.getObjetivos(1, 0, new Tablero(), JUGADOR_2).isEmpty());
+		}
+
+		// Fronteras de fila: la 0 y la 3 solo tienen una diagonal; la 1 y la 2 tienen dos
+		@ParameterizedTest
+		@CsvSource({ "0,1", "1,2", "2,2", "3,1" })
+		void testGetObjetivosNumeroDeDiagonalesSegunLaFila(int fila, int esperados) {
+			assertEquals(esperados, cartaDual.getObjetivos(fila, 1, new Tablero(), JUGADOR_1).size());
+		}
+	
 	
 	/* --------------------- test que han de fallar ----------------------*/
 	
@@ -99,6 +128,7 @@ class DualStrikeTest {
 
 		assertThrows(IllegalArgumentException.class, ()->{cartaDual.getObjetivos(3, 1, tablero, 3);});
 	}
+	
 	
 	
 

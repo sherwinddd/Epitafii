@@ -341,5 +341,72 @@ class TableroTest {
 	    atacarEspacioVacio(1, 2, 5); // jugador 2: -5
 
 	    assertEquals(0, tablero.efectuarTurno()); // neto +3
+	    
+	    
+	}
+	@Test
+	void testTodasLasCasillasEmpiezanVacias() {
+		for (int fila = 0; fila < Tablero.ROWS; fila++)
+			for (int col = 0; col < Tablero.COLS; col++)
+				assertTrue(tablero.getSlot(fila, col).isEmpty());
+	}
+
+	@Test
+	void testCadaCasillaConoceSuPropiaPosicion() {
+		for (int fila = 0; fila < Tablero.ROWS; fila++)
+			for (int col = 0; col < Tablero.COLS; col++) {
+				assertEquals(fila, tablero.getSlot(fila, col).getRow());
+				assertEquals(col, tablero.getSlot(fila, col).getCol());
+			}
+	}
+
+	// Fronteras: las cuatro esquinas son posiciones válidas
+	@ParameterizedTest
+	@CsvSource({ "0,0", "0,3", "3,0", "3,3" })
+	void testPlaceCardEnLasEsquinasColocaLaCarta(int fila, int col) {
+		MockCarta carta = nuevaCarta(5, 1, "Esquina");
+
+		tablero.placeCard(fila, col, carta);
+
+		assertSame(carta, tablero.getSlot(fila, col).getCard());
+	}
+
+	// Fronteras: -1 y 4 en cada eje
+	@ParameterizedTest
+	@CsvSource({ "-1,0", "4,0", "0,-1", "0,4" })
+	void testGetSlotFueraDelTableroLanzaExcepcion(int fila, int col) {
+		assertThrows(ArrayIndexOutOfBoundsException.class, () -> tablero.getSlot(fila, col));
+	}
+
+	@ParameterizedTest
+	@CsvSource({ "-1,0", "4,0", "0,-1", "0,4" })
+	void testPlaceCardFueraDelTableroLanzaExcepcion(int fila, int col) {
+		MockCarta carta = nuevaCarta(5, 1, "Fuera");
+
+		assertThrows(ArrayIndexOutOfBoundsException.class, () -> tablero.placeCard(fila, col, carta));
+	}
+
+	@Test
+	void testPlaceCardSoloOcupaLaCasillaIndicada() {
+		tablero.placeCard(1, 2, nuevaCarta(5, 1, "Unica"));
+
+		int ocupadas = 0;
+		for (int fila = 0; fila < Tablero.ROWS; fila++)
+			for (int col = 0; col < Tablero.COLS; col++)
+				if (!tablero.getSlot(fila, col).isEmpty())
+					ocupadas++;
+		assertEquals(1, ocupadas);
+	}
+
+	// Tablero no valida si la casilla está ocupada (eso lo comprueba Jugador): sustituye la carta
+	@Test
+	void testPlaceCardSobreCasillaOcupadaSustituyeLaCarta() {
+		MockCarta primera = nuevaCarta(5, 1, "Primera");
+		MockCarta segunda = nuevaCarta(5, 1, "Segunda");
+		tablero.placeCard(0, 0, primera);
+
+		tablero.placeCard(0, 0, segunda);
+
+		assertSame(segunda, tablero.getSlot(0, 0).getCard());
 	}
 }
