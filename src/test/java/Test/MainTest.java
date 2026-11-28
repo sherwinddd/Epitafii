@@ -82,6 +82,8 @@ class MainTest {
 
 		String out = textoSalida();
 		assertTrue(out.contains("Jugador 1 | Energia:"));
+		assertTrue(out.contains("Fila 1:"));
+		assertTrue(out.contains("Fila 4:"));
 	
 	}
 }
