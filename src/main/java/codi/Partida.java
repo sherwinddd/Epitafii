@@ -26,6 +26,8 @@ public class Partida {
     
     public Jugador getJugadorActual() { return actual; }
     
+    public Jugador getJugador(int id) { return id == 1 ? uno : dos; }
+    
     public Tablero getTablero() { return tablero; }
     
     public int getGanador() { return ganador; }

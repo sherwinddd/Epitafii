@@ -56,6 +56,8 @@ public class Tablero {
     public void placeCard(int row, int col, Carta card)
     {
     	slots[row][col].placeCard(card);
+    	if(card instanceof Thorns)
+    		card.setTablero(this);
     }
     
     //This function executes whenever both players have played their turn

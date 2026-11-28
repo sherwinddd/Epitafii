@@ -139,7 +139,7 @@ public class Jugador {
 	}
 
 	/** J1 es dueño de las columnas 0 y 1, J2 de la 2 y la 3 (igual que en Tablero.calcularDaño). */
-	private boolean esColumnaPropia(int col) {
+	public boolean esColumnaPropia(int col) {
 		return (id == JUGADOR_1) ? col <= 1 : col >= 2;
 	}
 

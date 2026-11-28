@@ -41,6 +41,8 @@ public class Carta {
 		//function that pretty much only does anything in the evolving class.
 	}
 	
+	public void setTablero(Tablero tablero) {}
+	
 	public int getDamage() { return this.daño;}
 	public int getHealth() {return this.vida;}
 	public int getCost() {return this.coste;}

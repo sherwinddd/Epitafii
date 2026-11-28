@@ -20,6 +20,7 @@ class ThornsTest {
 	void setUp() {
 		tablero = mock(Tablero.class);
 		thorns = new Thorns(4, 2, 2, "Thorns");
+		thorns.setTablero(tablero);
 	}
 	
 	/* ----------- helper ----------------*/
@@ -48,7 +49,7 @@ class ThornsTest {
 	void testGetDamage() { //aquesta funcio ha de rebre dany i retornar 1 de dany a la carta que l'ha atacat
 		Carta card = new Carta(2, 1, 2, "enemic");
 		BoardSlot enemic = ponerSlot(2, 1, card);
-		thorns.receiveDamage(2, 1, 1, tablero);
+		thorns.receiveDamage(2, 1, 1);
 		assertEquals(card.getHealth(), 1);
 		assertEquals(thorns.getHealth(), 3);
 	}
@@ -57,7 +58,7 @@ class ThornsTest {
 	void testQuanCartaMorFaDanyIgualment(){
 		Carta card = new Carta(2, 5, 2, "enemic");
 		BoardSlot enemic = ponerSlot(2, 1, card);
-		thorns.receiveDamage(2, 1, 5, tablero);
+		thorns.receiveDamage(2, 1, 5);
 		assertEquals(1, card.getHealth());
 		assertTrue(thorns.getHealth() < 0);
 	}
@@ -66,7 +67,7 @@ class ThornsTest {
 	void testCartaAmbDany0NoRetornaDany() {
 		Carta card = new Carta(2, 0, 2, "enemic");
 		BoardSlot enemic = ponerSlot(2, 1, card);
-		thorns.receiveDamage(2, 1, 0, tablero);
+		thorns.receiveDamage(2, 1, 0);
 		
 		assertEquals(2, card.getHealth());
 		assertEquals(4, thorns.getHealth());
@@ -74,12 +75,12 @@ class ThornsTest {
 	
 	@Test
 	void testCartaAmbDanyNegatiuNoRetornaDany() {
-		assertThrows(IllegalArgumentException.class, ()->{thorns.receiveDamage(2, 1, -1, tablero);});
+		assertThrows(IllegalArgumentException.class, ()->{thorns.receiveDamage(2, 1, -1);});
 	}
 	
 	@Test
 	void testPassarPosInvalida() {
-		assertThrows(IllegalArgumentException.class, ()->{thorns.receiveDamage(4, 1, 5, tablero);});
+		assertThrows(IllegalArgumentException.class, ()->{thorns.receiveDamage(4, 1, 5);});
 	}
 	
 	// Fronteras del tablero: las esquinas son posiciones válidas
@@ -87,10 +88,11 @@ class ThornsTest {
 		@CsvSource({ "0,0", "0,3", "3,0", "3,3" })
 		void testThornsAceptaCoordenadasEnLasEsquinas(int fila, int col) {
 			Tablero real = new Tablero();
+			thorns.setTablero(real);
 			Carta atacante = new Carta(2, 1, 1, "Atacante");
 			real.placeCard(fila, col, atacante);
 
-			thorns.receiveDamage(fila, col, 1, real);
+			thorns.receiveDamage(fila, col, 1);
 
 			assertEquals(1, atacante.getHealth());
 			assertEquals(3, thorns.getHealth());
@@ -101,7 +103,7 @@ class ThornsTest {
 		@CsvSource({ "-1,1", "4,1", "1,-1", "1,4" })
 		void testThornsLanzaExcepcionConCoordenadasFueraDelTablero(int fila, int col) {
 			assertThrows(IllegalArgumentException.class,
-					() -> thorns.receiveDamage(fila, col, 1, new Tablero()));
+					() -> thorns.receiveDamage(fila, col, 1));
 
 			assertEquals(4, thorns.getHealth());
 		}
@@ -111,9 +113,10 @@ class ThornsTest {
 		void testThornsContraAtacanteConEscudoSoloGastaElEscudo() {
 			Tablero real = new Tablero();
 			Shielded atacante = new Shielded(3, 1, 1, "Escudero");
+			thorns.setTablero(real);
 			real.placeCard(1, 1, atacante);
 
-			thorns.receiveDamage(1, 1, 1, real);
+			thorns.receiveDamage(1, 1, 1);
 
 			assertEquals(3, atacante.getHealth());
 			assertTrue(atacante.getHasBeenDamaged());
