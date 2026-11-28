@@ -20,6 +20,12 @@ class PartidaTest {
         assertThrows(IllegalStateException.class, p::iniciar);
         assertThrows(IllegalStateException.class, p::terminarTurno);
         assertSame(uno, p.getJugadorActual());
+        
+        p.robarCarta();
+        Carta carta = new Carta(1, 1, 0, "Prueba");
+        p.jugarCarta(carta, 2);
+        assertSame(carta, uno.jugada); assertEquals(2, uno.fila);
+        assertSame(tablero, uno.tableroRecibido);
 	}
 	@Test
 	void testIniciar() {
