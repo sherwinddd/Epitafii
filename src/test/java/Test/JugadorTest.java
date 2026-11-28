@@ -262,12 +262,14 @@ class JugadorTest {
 	@Test
 	void testRobarCartaDosVecesEnElMismoTurnoLanzaExcepcion() {
 		Jugador j = crearJugador(Jugador.JUGADOR_1, 3, 3);
+		MockMazo mazo = (MockMazo) j.getMazo();
 		j.robarCarta();
 
 		assertThrows(IllegalStateException.class, () -> j.robarCarta());
 
+		assertEquals(1, mazo.robosNormales);
 		assertEquals(1, j.getMano().size());
-		assertEquals(2, j.getMazo().getCardDeck().size());
+		assertEquals(2, mazo.getCardDeck().size());
 	}
 
 	@Test
