@@ -31,6 +31,11 @@ class PartidaTest {
         p.terminarTurno();
         assertSame(dos, p.getJugadorActual()); assertEquals(1, uno.finales);
         
+        p.robarSacrificio(); assertEquals(1, dos.sacrificios);
+        p.terminarTurno();
+        verify(tablero).efectuarTurno(); assertSame(uno, p.getJugadorActual());
+        assertEquals(0, p.getGanador());
+        
         
 	}
 	@Test
