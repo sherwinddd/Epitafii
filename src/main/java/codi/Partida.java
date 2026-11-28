@@ -26,13 +26,13 @@ public class Partida {
     
     public Jugador getJugadorActual() { return actual; }
     
-    //public Tablero getTablero() {}
+    public Tablero getTablero() { return tablero; }
     
-    //public int getGanador() {}
+    public int getGanador() { return ganador; }
     
     public Carta robarCarta() { comprobarActiva(); return actual.robarCarta(); }
     
-    //public Carta robarSacrificio() {}
+    public Carta robarSacrificio() { comprobarActiva(); return actual.robarSacrificio(); }
     
     public void jugarCarta(Carta carta, int fila) { comprobarActiva(); actual.jugarCarta(carta, fila, tablero); }
     

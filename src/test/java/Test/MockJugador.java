@@ -12,6 +12,7 @@ public class MockJugador extends Jugador {
     public MockJugador(int id) { super(id, new Mazo(1, "Prueba", List.of(), 0)); }
     
     @Override public Carta robarCarta() { robos++; haRobado = true; return null; }
+    @Override public Carta robarSacrificio() { sacrificios++; haRobado = true; return null; }
     @Override public void terminarTurno() { finales++; haRobado = false; }
     @Override public void repartirManoInicial() { repartos++; }
     @Override public boolean haRobadoEsteTurno() { return haRobado; }
