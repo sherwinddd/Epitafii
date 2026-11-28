@@ -19,5 +19,8 @@ public class MockJugador extends Jugador {
     @Override public void jugarCarta(Carta carta, int fila, Tablero tablero) {
         this.jugada = carta; this.fila = fila; tableroRecibido = tablero;
     }
+    @Override public void sacrificarDelTablero(int fila, int col, Tablero tablero) {
+        this.fila = fila; columna = col; tableroRecibido = tablero;
+    }
     
 }
