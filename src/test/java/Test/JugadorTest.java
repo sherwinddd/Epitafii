@@ -126,7 +126,7 @@ class JugadorTest {
 	@ParameterizedTest
 	@ValueSource(ints = { 0, 2, -2, 100, Integer.MAX_VALUE, Integer.MIN_VALUE })
 	void testConstructorLanzaExcepcionConIdInvalido(int idInvalido) {
-		Mazo mazo = new Mazo(1, "M", crearNormales(3), 5);
+		MockMazo mazo = new MockMazo(crearNormales(3), 5);
 
 		assertThrows(IllegalArgumentException.class, () -> new Jugador(idInvalido, mazo));
 	}
