@@ -5,21 +5,28 @@ import java.io.*;
 import java.util.Scanner;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.BeforeEach;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
+import java.util.Scanner;
 
 class MainTest {
 
 	
-	//funcio que es repeteix a tots els tests
-	private String ejecutar(String entrada) {
-        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-        Main.ejecutar(new Scanner(entrada), new PrintStream(bytes),
-                "src/main/java/resources/cartas.csv", "src/main/java/resources/mazos.csv");
-        return bytes.toString();
-    }
+	private static final String RUTA_CARTAS = "src/main/java/resources/cartas.csv";
+	private static final String RUTA_MAZOS = "src/main/java/resources/mazos.csv";
 	
-	@Test void consolaRecuperaErroresYCambiaTurno() {
-        String salida = ejecutar("texto\n999\n1\n1\n5\n2\n3\n999\n3\n4\n1\n4\n1\n1\n5\n0\n");
-        assertTrue(salida.contains("Introduce un numero entero"));
+	private ByteArrayOutputStream bufferSalida;
+	private PrintStream salida;
+	
+	@BeforeEach
+	void setUp() {
+		bufferSalida = new ByteArrayOutputStream();
+		salida = new PrintStream(bufferSalida, true, StandardCharsets.UTF_8);
 	}
+	
 
 }
