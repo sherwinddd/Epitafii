@@ -196,10 +196,14 @@ class JugadorTest {
 
 	@Test
 	void testRepartirManoInicialDosVecesLanzaExcepcionYNoCambiaLaMano() {
+		MockMazo mazo = (MockMazo) j1.getMazo();
 		assertThrows(IllegalStateException.class, () -> j1.repartirManoInicial());
 
+		assertEquals(1, mazo.barajados);
+		assertEquals(3, mazo.robosNormales);
+		assertEquals(1, mazo.robosSacrificios);
 		assertEquals(4, j1.getMano().size());
-		assertEquals(4, j1.getMazo().getSacrificeCards().size());
+		assertEquals(4, mazo.getSacrificeCards().size());
 	}
 
 	// Fronteras: 3 normales y 1 sacrificio es el mínimo exacto
