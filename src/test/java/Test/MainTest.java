@@ -86,4 +86,17 @@ class MainTest {
 		assertTrue(out.contains("Fila 4:"));
 	
 	}
+	
+	@Test
+	void testEjecutarFlujoBasicoDeAccionesYSalida() {
+		// Mazo J1 (1), Mazo J2 (1), 1 (robar), 2 (sacrificio), 3-1-1 (jugar carta 1 en fila 1), 5 (terminar turno), 0 (salir)
+		Scanner entrada = simularEntrada("1", "1", "1", "2", "3", "1", "1", "5", "0");
+
+		Main.ejecutar(entrada, salida, RUTA_CARTAS, RUTA_MAZOS);
+
+		String out = textoSalida();
+		assertTrue(out.contains("Mazos disponibles:"));
+		assertTrue(out.contains("Jugador 2 | Energia:"));
+		assertTrue(out.contains("Partida cerrada sin declarar ganador."));
+	}
 }
