@@ -34,7 +34,7 @@ public class Partida {
     
     //public Carta robarSacrificio() {}
     
-    public void jugarCarta(Carta carta, int fila) {}
+    public void jugarCarta(Carta carta, int fila) { comprobarActiva(); actual.jugarCarta(carta, fila, tablero); }
     
     public void sacrificar(int fila, int columna) {}
     
