@@ -32,5 +32,20 @@ public class Main {
         }
     }
 	
+	public static void mostrar(Partida partida, PrintStream salida) {
+        Jugador jugador = partida.getJugadorActual();
+        salida.println("Jugador " + (jugador.getId() == 1 ? 1 : 2) + " | Energia: " + jugador.getEnergy() + " | Balance: " + partida.getTablero().getBalance());
+        salida.println("Columnas 1-2: J1; columnas 3-4: J2");
+        for (int fila = 0; fila < Tablero.ROWS; fila++) {
+            salida.print("Fila " + (fila + 1) + ": ");
+            for (int col = 0; col < Tablero.COLS; col++) {
+                BoardSlot slot = partida.getTablero().getSlot(fila, col);
+                salida.print("[" + (slot.isEmpty() ? "vacio" : describir(slot.getCard())) + "] ");
+            }
+            salida.println();
+        }
+        for (int i = 0; i < jugador.getMano().size(); i++) salida.println((i + 1) + ": " + describir(jugador.getMano().get(i)));
+    }
+	
 	
 }
