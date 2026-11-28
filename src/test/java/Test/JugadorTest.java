@@ -246,18 +246,19 @@ class JugadorTest {
 	void testRobarCartaAnadeLaPrimeraCartaDelMazoALaMano() {
 		Carta primera = new MockCarta(2, 1, 1, "Primera");
 		Carta segunda = new MockCarta(2, 1, 1, "Segunda");
-		Jugador j = new Jugador(Jugador.JUGADOR_1, new Mazo(1, "M", List.of(primera, segunda), 1));
+		MockMazo mazo = new MockMazo(List.of(primera, segunda), 1);
+		Jugador j = new Jugador(Jugador.JUGADOR_1, mazo);
 
 		Carta robada = j.robarCarta();
 
 		assertSame(primera, robada);
+		assertEquals(1, mazo.robosNormales);
 		assertEquals(1, j.getMano().size());
 		assertSame(primera, j.getMano().get(0));
-		assertEquals(1, j.getMazo().getCardDeck().size());
-		assertEquals(1, j.getMazo().getSacrificeCards().size());
+		assertEquals(1, mazo.getCardDeck().size());
+		assertEquals(1, mazo.getSacrificeCards().size());
 		assertTrue(j.haRobadoEsteTurno());
 	}
-
 	@Test
 	void testRobarCartaDosVecesEnElMismoTurnoLanzaExcepcion() {
 		Jugador j = crearJugador(Jugador.JUGADOR_1, 3, 3);
