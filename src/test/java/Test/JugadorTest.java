@@ -106,7 +106,7 @@ class JugadorTest {
 
 	@Test
 	void testConstructorInicializaEstadoInicial() {
-		Mazo mazo = new Mazo(1, "M", crearNormales(3), 5);
+		MockMazo mazo = new MockMazo(crearNormales(3), 5);
 		Jugador j = new Jugador(Jugador.JUGADOR_1, mazo);
 
 		assertEquals(Jugador.JUGADOR_1, j.getId());
