@@ -3,6 +3,9 @@ import codi.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.List;
 
@@ -74,5 +77,32 @@ class SniperTest {
 		Sniper carta = new Sniper(1, 1, 1, "Sniper");
 		assertThrows(IllegalArgumentException.class,() -> carta.getObjetivos(0, 1, tablero, 0));
 	}
+	// Cualquier jugador distinto de 1 y -1 es inválido (fronteras: 0, 2, -2)
+		@ParameterizedTest
+		@ValueSource(ints = { 0, 2, -2, 100 })
+		void testGetObjetivosRechazaJugadoresInvalidos(int jugador) {
+			assertThrows(IllegalArgumentException.class,
+					() -> cartaSniper.getObjetivos(0, 1, new Tablero(), jugador));
+		}
+
+		// J1 solo ataca desde la columna 1 y J2 solo desde la 2: en cualquier otra no hay objetivos
+		@ParameterizedTest
+		@CsvSource({ "1,0", "1,2", "1,3", "-1,0", "-1,1", "-1,3" })
+		void testSniperNoAtacaDesdeCualquierColumnaQueNoSeaLaSuya(int jugador, int col) {
+			assertTrue(cartaSniper.getObjetivos(0, col, new Tablero(), jugador).isEmpty());
+		}
+
+		// Desde su columna devuelve las 4 filas de la columna contraria, de la 0 a la 3
+		@ParameterizedTest
+		@CsvSource({ "1,1,2", "-1,2,1" })
+		void testSniperDevuelveLasCuatroFilasDeLaColumnaContraria(int jugador, int colAtaque, int colObjetivo) {
+			Tablero real = new Tablero();
+
+			List<BoardSlot> objetivos = cartaSniper.getObjetivos(2, colAtaque, real, jugador);
+
+			assertEquals(4, objetivos.size());
+			for (int fila = 0; fila < 4; fila++)
+				assertSame(real.getSlot(fila, colObjetivo), objetivos.get(fila));
+		}
 
 }

@@ -9,6 +9,8 @@ import codi.BoardSlot;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import static org.mockito.Mockito.*;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 
 
@@ -226,4 +228,57 @@ class CartaTest {
 		assertEquals(1, objetivos.size());
 		assertSame(davant, objetivos.get(0));
 	}
-}
+	
+	// Fronteras del tablero: 0 y 3 son válidos
+	@ParameterizedTest
+	@CsvSource({ "0,0", "0,3", "3,0", "3,3" })
+	void testReceiveDamageAceptaCoordenadasEnLasEsquinasDelTablero(int fila, int col) {
+		assertDoesNotThrow(() -> carta.receiveDamage(fila, col, 1));
+
+		assertEquals(4, carta.getHealth());
+	}
+
+	// Fronteras del tablero: -1 y 4 no lo son (cada eje por separado y combinados)
+	@ParameterizedTest
+	@CsvSource({ "-1,0", "4,0", "0,-1", "0,4", "-1,-1", "4,4" })
+	void testReceiveDamageLanzaExcepcionConCoordenadasFueraDelTablero(int fila, int col) {
+		assertThrows(IllegalArgumentException.class, () -> carta.receiveDamage(fila, col, 1));
+			assertEquals(5, carta.getHealth());   // un intento fallido no cambia la vida
+	}
+		@Test
+	void testReceiveDamageLanzaExcepcionConDañoNegativo() {
+	
+		assertThrows(IllegalArgumentException.class, () -> carta.receiveDamage(0, 0, -1));
+
+		assertEquals(5, carta.getHealth());
+	}
+
+		// Fronteras del daño respecto a la vida (5): vida-1, vida y vida+1
+		@ParameterizedTest
+		@CsvSource({ "4,1", "5,0", "6,0" })
+		void testReceiveDamageFronteraDeLaVida(int daño, int vidaEsperada) {
+			carta.receiveDamage(0, 0, daño);
+
+			assertEquals(vidaEsperada, carta.getHealth());
+		}
+
+		// Regresión: un segundo golpe a una carta ya a 0 (mismo turno) no falla ni deja vida negativa
+		@Test
+		void testReceiveDamageSobreCartaYaMuertaNoFallaYSigueEnCero() {
+			carta.receiveDamage(0, 0, 5);
+
+			assertDoesNotThrow(() -> carta.receiveDamage(0, 0, 3));
+
+			assertEquals(0, carta.getHealth());
+		}
+
+
+		// J1 en la columna 3 miraría a la 4 y J2 en la 0 a la -1: el tablero real lanza excepción de índice
+		@ParameterizedTest
+		@CsvSource({ "3,1", "0,-1" })
+		void testGetObjetivosMirandoFueraDelTableroLanzaExcepcionDeIndice(int col, int jugador) {
+			Tablero real = new Tablero();
+
+			assertThrows(ArrayIndexOutOfBoundsException.class, () -> carta.getObjetivos(0, col, real, jugador));
+		}
+	}

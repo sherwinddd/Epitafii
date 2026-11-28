@@ -4,6 +4,9 @@ import codi.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.List;
 
@@ -76,5 +79,31 @@ class TripleStrikeTest {
 		assertThrows(IllegalArgumentException.class, () -> dual.getObjetivos(1, 1, tablero, 0));
 		assertThrows(IllegalArgumentException.class, () -> triple.getObjetivos(1, 1, tablero, 2));
 	}
+	
+	// Cualquier jugador distinto de 1 y -1 es inválido (fronteras: 0, 2, -2)
+		@ParameterizedTest
+		@ValueSource(ints = { 0, 2, -2, 100 })
+		void testGetObjetivosRechazaJugadoresInvalidos(int jugador) {
+			assertThrows(IllegalArgumentException.class,
+					() -> cartaTriple.getObjetivos(1, 1, new Tablero(), jugador));
+		}
+
+		// Columna de borde: la columna objetivo cae fuera del tablero, así que no hay objetivos
+		@Test
+		void testGetObjetivosJ1EnUltimaColumnaDevuelveListaVacia() {
+			assertTrue(cartaTriple.getObjetivos(1, 3, new Tablero(), JUGADOR_1).isEmpty());
+		}
+
+		@Test
+		void testGetObjetivosJ2EnPrimeraColumnaDevuelveListaVacia() {
+			assertTrue(cartaTriple.getObjetivos(1, 0, new Tablero(), JUGADOR_2).isEmpty());
+		}
+
+		// Fronteras de fila: la 0 y la 3 tienen dos objetivos; la 1 y la 2 tienen tres
+		@ParameterizedTest
+		@CsvSource({ "0,2", "1,3", "2,3", "3,2" })
+		void testGetObjetivosNumeroDeObjetivosSegunLaFila(int fila, int esperados) {
+			assertEquals(esperados, cartaTriple.getObjetivos(fila, 1, new Tablero(), JUGADOR_1).size());
+		}
 
 }
