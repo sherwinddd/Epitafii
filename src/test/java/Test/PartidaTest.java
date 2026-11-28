@@ -41,7 +41,8 @@ class PartidaTest {
 	
 	//comprova que quan la partida ha acabat, no es permeten fer mes accions, es comprova que el guanyador es l'esperat i
 	// si s'intenta fer qualsevol accio, es llença una illegalstateexception
-	@Test void victoriaBloqueaAcciones() {
+	@Test 
+	void victoriaBloqueaAcciones() {
         int[] ganadores = {1, -1};
         for (int i = 0; i < ganadores.length; i++) {
             int ganador = ganadores[i];
