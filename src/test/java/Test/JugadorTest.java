@@ -186,8 +186,12 @@ class JugadorTest {
 
 	@Test
 	void testRepartirManoInicialRetiraLasCartasDelMazo() {
-		assertEquals(0, j1.getMazo().getCardDeck().size());
-		assertEquals(4, j1.getMazo().getSacrificeCards().size());
+		MockMazo mazo = (MockMazo) j1.getMazo();
+		assertEquals(1, mazo.barajados);
+		assertEquals(3, mazo.robosNormales);
+		assertEquals(1, mazo.robosSacrificios);
+		assertEquals(0, mazo.getCardDeck().size());
+		assertEquals(4, mazo.getSacrificeCards().size());
 	}
 
 	@Test
