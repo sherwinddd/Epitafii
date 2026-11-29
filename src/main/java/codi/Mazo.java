@@ -7,7 +7,9 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Deque;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 public class Mazo {
     private static final int DEFAULT_SACRIFICES = 24;
@@ -98,6 +100,20 @@ public class Mazo {
         Carta robada = sacrificeCards.pollFirst();
         assert sacrificeCards.size() == Math.max(0, antes - 1) && (robada != null) == (antes > 0);
         return robada;
+    }
+    
+    public static Map<Integer, String> listarMazos(String decksCsvPath) throws IOException {
+        Map<Integer, String> mazos = new LinkedHashMap<>();
+        try (BufferedReader br = new BufferedReader(new FileReader(decksCsvPath))) {
+            String line = br.readLine(); // cabecera
+            while ((line = br.readLine()) != null) {
+                if (line.isBlank()) continue;
+                String[] parts = line.trim().split(",", 4);
+                if (parts.length < 4) continue;
+                mazos.put(Integer.parseInt(parts[0].trim()), parts[1].trim());
+            }
+        }
+        return mazos;
     }
 
     public int getId() { return id; }
