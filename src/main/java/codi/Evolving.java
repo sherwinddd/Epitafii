@@ -15,5 +15,11 @@ public class Evolving extends Carta
 		super(vida, daño, coste, nombre);
 		this.hasEvolved = false;
 	}
+	
+	@Override
+	public void endTurn() {
+		Evolve();
+	}
+	
 	private boolean hasEvolved;
 }
