@@ -1,19 +1,18 @@
 package Test;
+
 import codi.*;
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.List;
 
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
 
 class SniperTest {
-	
+
 	private Tablero tablero;
 	private Sniper cartaSniper;
 	private static final int JUGADOR_1 = 1;
@@ -21,88 +20,97 @@ class SniperTest {
 
 	@BeforeEach
 	void setUp() {
-		tablero = mock(Tablero.class);
+		tablero = new Tablero();
 		cartaSniper = new Sniper(4, 2, 2, "Sniper");
 	}
-	
-	/* ---------------------------- Helpers ---------------------------- */
 
-	private BoardSlot ponerSlot(int fila, int col, Carta contenido) {
-		BoardSlot slot = new BoardSlot(fila, col);
-		if (contenido != null) {
-			slot.placeCard(contenido);
-		}
-		when(tablero.getSlot(fila, col)).thenReturn(slot);
-		return slot;
-	}
+	/* ---------------------------- Helpers ---------------------------- */
 
 	private Carta enemigo() {
 		return new Carta(3, 1, 1, "Enemigo");
 	}
-	
+
 	@Test
 	void testSniper() {
-		assertEquals(cartaSniper.getHealth(), 4);
-		assertEquals(cartaSniper.getDamage(), 2);
-		assertEquals(cartaSniper.getCost(), 2);
-		assertEquals(cartaSniper.getName(), "Sniper");
+		assertEquals(4, cartaSniper.getHealth());
+		assertEquals(2, cartaSniper.getDamage());
+		assertEquals(2, cartaSniper.getCost());
+		assertEquals("Sniper", cartaSniper.getName());
 	}
-	
+
 	/* ----------------------- test getObjetivos ----------------------------- */
 
 	@Test
-	void testGetObjetivosSniperColumna() {
-		BoardSlot elegido = ponerSlot(3, 2, null);
+	void testGetObjetivosSniperDevuelveUnaUnicaCasillaConfigurada() {
+		cartaSniper.setObjetivo(3, 2, JUGADOR_1);
 		List<BoardSlot> objetivos = cartaSniper.getObjetivos(0, 1, tablero, JUGADOR_1);
-		assertEquals(4, objetivos.size());
-		assertSame(tablero.getSlot(0, 1), objetivos.get(0));
+
+		assertEquals(1, objetivos.size());
+		assertSame(tablero.getSlot(3, 2), objetivos.get(0));
 	}
-	
+
 	@Test
-	void testSniperPermiteEmptySlot() {
-		assertEquals(tablero.getSlot(0, 1), cartaSniper.getObjetivos(2, 2, tablero, JUGADOR_2).get(0));
+	void testSniperPermiteCasillaVaciaYCasillaConCarta() {
+		cartaSniper.setObjetivo(0, 1, JUGADOR_2);
+		List<BoardSlot> vacio = cartaSniper.getObjetivos(2, 2, tablero, JUGADOR_2);
+		assertEquals(1, vacio.size());
+		assertSame(tablero.getSlot(0, 1), vacio.get(0));
+
+		tablero.placeCard(1, 1, enemigo());
+		cartaSniper.setObjetivo(1, 1, JUGADOR_2);
+		List<BoardSlot> ocupado = cartaSniper.getObjetivos(2, 2, tablero, JUGADOR_2);
+		assertEquals(1, ocupado.size());
+		assertSame(tablero.getSlot(1, 1), ocupado.get(0));
 	}
-	
-	//comprovem que solament ataca des de la columna 1 (en el cas de j1) o 2 (en el cas de j2)
+
+	@Test
+	void testSniperSinObjetivoNoAtaca() {
+		List<BoardSlot> objetivos = cartaSniper.getObjetivos(0, 1, tablero, JUGADOR_1);
+		assertTrue(objetivos.isEmpty());
+	}
+
 	@Test
 	void testSniperNoAtacaDesdeColumnaInicial() {
-		Sniper carta = new Sniper(1, 1, 1, "Sniper");
-
+		cartaSniper.setObjetivo(0, 3, JUGADOR_1);
 		assertTrue(cartaSniper.getObjetivos(0, 0, tablero, JUGADOR_1).isEmpty());
+
+		cartaSniper.setObjetivo(3, 2, JUGADOR_2);
 		assertTrue(cartaSniper.getObjetivos(3, 3, tablero, JUGADOR_2).isEmpty());
 	}
-	
-	@Test
-	void testSniperRebutjaDireccioInvalida() {
-		Sniper carta = new Sniper(1, 1, 1, "Sniper");
-		assertThrows(IllegalArgumentException.class,() -> carta.getObjetivos(0, 1, tablero, 0));
+
+	@ParameterizedTest
+	@ValueSource(ints = { 0, 2, -2, 100 })
+	void testGetObjetivosRechazaJugadoresInvalidos(int jugador) {
+		assertThrows(IllegalArgumentException.class,
+				() -> cartaSniper.getObjetivos(0, 1, tablero, jugador));
 	}
-	// Cualquier jugador distinto de 1 y -1 es inválido (fronteras: 0, 2, -2)
-		@ParameterizedTest
-		@ValueSource(ints = { 0, 2, -2, 100 })
-		void testGetObjetivosRechazaJugadoresInvalidos(int jugador) {
-			assertThrows(IllegalArgumentException.class,
-					() -> cartaSniper.getObjetivos(0, 1, new Tablero(), jugador));
-		}
 
-		// J1 solo ataca desde la columna 1 y J2 solo desde la 2: en cualquier otra no hay objetivos
-		@ParameterizedTest
-		@CsvSource({ "1,0", "1,2", "1,3", "-1,0", "-1,1", "-1,3" })
-		void testSniperNoAtacaDesdeCualquierColumnaQueNoSeaLaSuya(int jugador, int col) {
-			assertTrue(cartaSniper.getObjetivos(0, col, new Tablero(), jugador).isEmpty());
-		}
+	@ParameterizedTest
+	@CsvSource({ "1,0", "1,2", "1,3", "-1,0", "-1,1", "-1,3" })
+	void testSniperNoAtacaDesdeCualquierColumnaQueNoSeaLaSuya(int jugador, int col) {
+		assertTrue(cartaSniper.getObjetivos(0, col, tablero, jugador).isEmpty());
+	}
 
-		// Desde su columna devuelve las 4 filas de la columna contraria, de la 0 a la 3
-		@ParameterizedTest
-		@CsvSource({ "1,1,2", "-1,2,1" })
-		void testSniperDevuelveLasCuatroFilasDeLaColumnaContraria(int jugador, int colAtaque, int colObjetivo) {
-			Tablero real = new Tablero();
+	@ParameterizedTest
+	@CsvSource({
+			"1, 1, 2, 3",
+			"-1, 2, 1, 2"
+	})
+	void testSniperDevuelveSoloLaCasillaElegidaEnSuLineaDeAtaque(
+			int jugador, int colAtaque, int filaObj, int colObj) {
+		cartaSniper.setObjetivo(filaObj, colObj, jugador);
 
-			List<BoardSlot> objetivos = cartaSniper.getObjetivos(2, colAtaque, real, jugador);
+		List<BoardSlot> objetivos = cartaSniper.getObjetivos(2, colAtaque, tablero, jugador);
 
-			assertEquals(4, objetivos.size());
-			for (int fila = 0; fila < 4; fila++)
-				assertSame(real.getSlot(fila, colObjetivo), objetivos.get(fila));
-		}
+		assertEquals(1, objetivos.size());
+		assertSame(tablero.getSlot(filaObj, colObj), objetivos.get(0));
+	}
 
+	@Test
+	void testSetObjetivoFueraDeLineaDeAtaqueLanzaExcepcion() {
+		assertThrows(IllegalArgumentException.class,
+				() -> cartaSniper.setObjetivo(1, 1, JUGADOR_1));
+		assertThrows(IllegalArgumentException.class,
+				() -> cartaSniper.setObjetivo(1, 3, JUGADOR_2));
+	}
 }
