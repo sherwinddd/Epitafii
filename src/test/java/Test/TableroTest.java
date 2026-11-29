@@ -420,7 +420,7 @@ class TableroTest {
 		assertSame(segunda, tablero.getSlot(0, 0).getCard());
 	}
 
-	/* ------------- el turno del tablero se divide en pasos ------------- */
+	/* ------------- un paso por cada carta que ataca ------------- */
 
 	private Carta carta(int vida, int daño, String nombre) {
 		return new Carta(vida, daño, 1, nombre);
@@ -436,9 +436,8 @@ class TableroTest {
 	}
 
 	@Test
-	void testLaResolucionTieneTresPasosEnOrden() {
-		assertEquals(List.of(Tablero.PASO_MOVER, Tablero.PASO_ATAQUE, Tablero.PASO_LIMPIEZA),
-				resolverPorPasos(tablero));
+	void testSinCartasEnElCentroLaResolucionSoloTieneMoverYLimpieza() {
+		assertEquals(List.of(Tablero.PASO_MOVER, Tablero.PASO_LIMPIEZA), resolverPorPasos(tablero));
 	}
 
 	@Test
@@ -459,16 +458,16 @@ class TableroTest {
 	}
 
 	@Test
-	void testElPasoDeAtaqueAplicaTodoElDañoDeGolpe() {
+	void testElDañoSeAplicaCartaACartaEnCadaPasoDeAtaque() {
 		tablero.placeCard(0, 1, carta(5, 4, "J1"));
 		tablero.placeCard(1, 2, carta(5, 2, "J2"));
 		tablero.iniciarResolucion();
 		tablero.siguientePaso();   // mover
 
-		int tipo = tablero.siguientePaso();
-
-		assertEquals(Tablero.PASO_ATAQUE, tipo);
-		assertEquals(4 - 2, tablero.getBalance());
+		assertEquals(Tablero.PASO_ATAQUE, tablero.siguientePaso());
+		assertEquals(4, tablero.getBalance());       // solo ha atacado la carta de J1
+		assertEquals(Tablero.PASO_ATAQUE, tablero.siguientePaso());
+		assertEquals(4 - 2, tablero.getBalance());   // ahora también la de J2
 	}
 
 	@Test
@@ -477,12 +476,14 @@ class TableroTest {
 		tablero.placeCard(0, 2, carta(1, 0, "Fragil"));
 		tablero.iniciarResolucion();
 		tablero.siguientePaso();   // mover
-		tablero.siguientePaso();   // ataque: la carta de la columna 2 se queda a 0 de vida
+		tablero.siguientePaso();   // ataca la carta de la columna 1 y la de la columna 2 se queda a 0 de vida
 
 		assertFalse(tablero.getSlot(0, 2).isEmpty());
 		assertEquals(0, tablero.getSlot(0, 2).getCard().getHealth());
 
-		tablero.siguientePaso();   // limpieza
+		assertEquals(Tablero.PASO_ATAQUE, tablero.siguientePaso());   // la carta derrotada todavía ataca (sin daño)
+		assertFalse(tablero.getSlot(0, 2).isEmpty());
+		assertEquals(Tablero.PASO_LIMPIEZA, tablero.siguientePaso());
 
 		assertTrue(tablero.getSlot(0, 2).isEmpty());
 		assertFalse(tablero.getSlot(0, 1).isEmpty());
@@ -494,11 +495,9 @@ class TableroTest {
 		tablero.iniciarResolucion();
 
 		assertTrue(tablero.hayMasPasos());
-		tablero.siguientePaso();
+		tablero.siguientePaso();   // mover
 		assertTrue(tablero.hayMasPasos());
-		tablero.siguientePaso();
-		assertTrue(tablero.hayMasPasos());
-		tablero.siguientePaso();
+		tablero.siguientePaso();   // limpieza (no hay cartas que ataquen)
 		assertFalse(tablero.hayMasPasos());
 	}
 
@@ -586,6 +585,140 @@ class TableroTest {
 
 		assertEquals(instantanea(deGolpe), instantanea(porPasos));
 		assertEquals(ganadorDeGolpe, porPasos.getGanador());
+	}
+
+	@Test
+	void testAntesDeResolverNoHayNingunUltimoPaso() {
+		assertEquals(Tablero.PASO_NINGUNO, tablero.getUltimoPaso());
+		assertNull(tablero.getUltimoAtacante());
+		assertTrue(tablero.getUltimosObjetivos().isEmpty());
+		assertEquals(0, tablero.getUltimaVariacionBalance());
+	}
+
+	@Test
+	void testGetUltimoPasoRecuerdaElTipoDelUltimoPasoEjecutado() {
+		tablero.placeCard(0, 1, carta(5, 1, "J1"));
+		tablero.iniciarResolucion();
+
+		tablero.siguientePaso();
+		assertEquals(Tablero.PASO_MOVER, tablero.getUltimoPaso());
+		tablero.siguientePaso();
+		assertEquals(Tablero.PASO_ATAQUE, tablero.getUltimoPaso());
+		tablero.siguientePaso();
+		assertEquals(Tablero.PASO_LIMPIEZA, tablero.getUltimoPaso());
+	}
+
+	@Test
+	void testLosPasosQueNoSonAtaqueNoTienenAtacanteNiObjetivos() {
+		tablero.placeCard(0, 1, carta(5, 1, "J1"));
+		tablero.iniciarResolucion();
+
+		tablero.siguientePaso();   // mover
+
+		assertNull(tablero.getUltimoAtacante());
+		assertTrue(tablero.getUltimosObjetivos().isEmpty());
+		assertEquals(0, tablero.getUltimaVariacionBalance());
+	}
+
+	// Orden: fila a fila y, dentro de cada fila, la columna 1 antes que la 2
+	@Test
+	void testHayUnPasoDeAtaquePorCadaCartaCentralEnOrden() {
+		tablero.placeCard(2, 1, carta(5, 1, "A"));
+		tablero.placeCard(0, 2, carta(5, 1, "B"));
+		tablero.placeCard(0, 1, carta(5, 1, "C"));
+		tablero.placeCard(2, 2, carta(5, 1, "D"));
+		tablero.placeCard(1, 2, carta(5, 1, "E"));
+		tablero.iniciarResolucion();
+		tablero.siguientePaso();   // mover
+
+		String[] esperado = { "C", "B", "E", "A", "D" };
+		for (String nombre : esperado) {
+			assertEquals(Tablero.PASO_ATAQUE, tablero.siguientePaso());
+			assertEquals(nombre, tablero.getUltimoAtacante().getCard().getName());
+		}
+		assertEquals(Tablero.PASO_LIMPIEZA, tablero.siguientePaso());
+		assertFalse(tablero.hayMasPasos());
+	}
+
+	@Test
+	void testUnaCartaQueAvanzaAtacaEnLaMismaResolucion() {
+		tablero.placeCard(2, 0, carta(5, 2, "Recien Puesta"));
+
+		assertEquals(List.of(Tablero.PASO_MOVER, Tablero.PASO_ATAQUE, Tablero.PASO_LIMPIEZA),
+				resolverPorPasos(tablero));
+	}
+
+	@Test
+	void testPasoDeAtaqueDescribeAtacanteObjetivosYVariacion() {
+		tablero.placeCard(1, 1, carta(5, 3, "Lobo"));
+		Carta victima = carta(5, 0, "Victima");
+		tablero.placeCard(1, 2, victima);
+		tablero.iniciarResolucion();
+		tablero.siguientePaso();   // mover
+
+		tablero.siguientePaso();   // ataca el Lobo
+
+		assertEquals(1, tablero.getUltimoAtacante().getRow());
+		assertEquals(1, tablero.getUltimoAtacante().getCol());
+		assertEquals("Lobo", tablero.getUltimoAtacante().getCard().getName());
+		assertEquals(1, tablero.getUltimosObjetivos().size());
+		assertSame(tablero.getSlot(1, 2), tablero.getUltimosObjetivos().get(0));
+		assertEquals(0, tablero.getUltimaVariacionBalance());   // el objetivo está ocupado: el daño va a la carta
+		assertEquals(2, victima.getHealth());
+	}
+
+	// J1 (columna 1) suma al balance y J2 (columna 2) resta
+	@ParameterizedTest
+	@CsvSource({ "1,3,3", "2,3,-3" })
+	void testPasoDeAtaqueSobreCasillaVaciaVariaElBalanceSegunElJugador(int col, int daño, int variacion) {
+		tablero.placeCard(0, col, carta(5, daño, "Atacante"));
+		tablero.iniciarResolucion();
+		tablero.siguientePaso();   // mover
+
+		tablero.siguientePaso();   // ataque
+
+		assertEquals(variacion, tablero.getUltimaVariacionBalance());
+		assertEquals(variacion, tablero.getBalance());
+	}
+
+	@Test
+	void testUnAtaqueSinDañoTambienEsUnPaso() {
+		tablero.placeCard(0, 1, carta(1, 0, "Sacrificio"));
+
+		assertEquals(List.of(Tablero.PASO_MOVER, Tablero.PASO_ATAQUE, Tablero.PASO_LIMPIEZA),
+				resolverPorPasos(tablero));
+		assertEquals(0, tablero.getUltimaVariacionBalance());
+	}
+
+	@Test
+	void testElPasoDeLimpiezaOlvidaElUltimoAtaque() {
+		tablero.placeCard(0, 1, carta(5, 3, "Lobo"));
+		resolverPorPasos(tablero);
+
+		assertNull(tablero.getUltimoAtacante());
+		assertTrue(tablero.getUltimosObjetivos().isEmpty());
+		assertEquals(0, tablero.getUltimaVariacionBalance());
+	}
+
+	@Test
+	void testLosObjetivosDelUltimoPasoNoSePuedenModificarDesdeFuera() {
+		tablero.placeCard(0, 1, carta(5, 3, "Lobo"));
+		tablero.iniciarResolucion();
+		tablero.siguientePaso();
+		tablero.siguientePaso();
+
+		assertThrows(UnsupportedOperationException.class, () -> tablero.getUltimosObjetivos().clear());
+	}
+
+	@Test
+	void testUnaNuevaResolucionOlvidaLosDatosDeLaAnterior() {
+		tablero.placeCard(0, 1, carta(5, 3, "Lobo"));
+		resolverPorPasos(tablero);
+
+		tablero.iniciarResolucion();
+
+		assertEquals(Tablero.PASO_NINGUNO, tablero.getUltimoPaso());
+		assertNull(tablero.getUltimoAtacante());
 	}
 
 	/* ------------- calcularDaño por regiones (loop testing anidado) ------------- */
