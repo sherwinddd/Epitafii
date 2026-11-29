@@ -1,4 +1,5 @@
 deck_id,deck_name,sacrifices,cards
-1,Wilds_Aggro,24,Coyote:2;Wolf:2;Mantis:2;Double_Gunner:2
-2,Iron_Defense,24,Living_Wall:3;Reinforced_Wall:2;Turtle:2;Barricade:2;Porcupine:1
-3,Old_Eyes,24,Anomalocaris:2;Grower_Entity:2;Sniper_Soldier:2;Cowboy:2;Purple_Shrimp:1
+1,Wilds_Aggro,24,Coyote:2;Wolf:2;Mantis:2;Double_Gunner:2;Porcupine:1;Demon:1;
+2,Iron_Defense,24,Living_Wall:2;Reinforced_Wall:2;Turtle:1;Barricade:2;Porcupine:1;Horseshoe_Crab:2
+3,Old_Eyes,24,Anomalocaris:2;Grower_Entity:2;Sniper_Soldier:2;Cowboy:1;Purple_Shrimp:1;ShotGunner:1;Good_Dragon:1
+4,The_Goofy_Ones,24,Wolf:1;Wojtek:1;JCM:1;Regular_Dude:1;Reinforced_Wall:1;Two_Regular_dudes:1;Three_Regular_dudes:1;Bad_Dragon:1;Demon:1;Spider:1
