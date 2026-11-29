@@ -5,9 +5,11 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import org.junit.jupiter.params.ParameterizedTest;
@@ -473,5 +475,65 @@ class MazoTest {
 		@Test
 		void testParsearCartasConCartaDesconocidaLanzaExcepcion() {
 			assertThrows(IllegalArgumentException.class, () -> Mazo.parsearCartas("Wolf;Inventada", factory));
+		}
+		
+		/* ------------- listarMazos (selección de mazo en la vista) ------------- */
+
+		@Test
+		void testListarMazosDevuelveTodosLosMazosEnElOrdenDelArchivo() throws IOException {
+			Path csv = crearMazosCsvTemporal(CSV_TRES_MAZOS);
+
+			Map<Integer, String> mazos = Mazo.listarMazos(csv.toString());
+
+			assertEquals(List.of(1, 2, 3), new ArrayList<>(mazos.keySet()));
+			assertEquals("Primero", mazos.get(1));
+			assertEquals("Medio", mazos.get(2));
+			assertEquals("Ultimo", mazos.get(3));
+		}
+
+		@Test
+		void testListarMazosConSoloLaCabeceraDevuelveUnMapaVacio() throws IOException {
+			Path csv = crearMazosCsvTemporal("deck_id,deck_name,sacrifices,cards");
+
+			assertTrue(Mazo.listarMazos(csv.toString()).isEmpty());
+		}
+
+		@Test
+		void testListarMazosIgnoraLineasEnBlancoYLineasIncompletas() throws IOException {
+			Path csv = crearMazosCsvTemporal(String.join("\n",
+					"deck_id,deck_name,sacrifices,cards",
+					"",
+					"1,Incompleto,24",
+					"   ",
+					"2,Valido,24,Wolf"));
+
+			Map<Integer, String> mazos = Mazo.listarMazos(csv.toString());
+
+			assertEquals(1, mazos.size());
+			assertEquals("Valido", mazos.get(2));
+		}
+
+		@Test
+		void testListarMazosConArchivoInexistenteLanzaIOException() {
+			assertThrows(IOException.class, () -> Mazo.listarMazos(tempDir.resolve("no_existe.csv").toString()));
+		}
+
+		@Test
+		void testListarMazosConIdNoNumericoLanzaNumberFormatException() throws IOException {
+			Path csv = crearMazosCsvTemporal(String.join("\n",
+					"deck_id,deck_name,sacrifices,cards",
+					"abc,Roto,24,Wolf"));
+
+			assertThrows(NumberFormatException.class, () -> Mazo.listarMazos(csv.toString()));
+		}
+
+		@Test
+		void testListarMazosConElArchivoRealDevuelveLosTresMazosPreestablecidos() throws IOException {
+			Map<Integer, String> mazos = Mazo.listarMazos("src/main/java/resources/mazos.csv");
+
+			assertEquals(List.of(1, 2, 3), new ArrayList<>(mazos.keySet()));
+			assertEquals("Wilds_Aggro", mazos.get(1));
+			assertEquals("Iron_Defense", mazos.get(2));
+			assertEquals("Old_Eyes", mazos.get(3));
 		}
 }
