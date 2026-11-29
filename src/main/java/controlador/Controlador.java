@@ -22,6 +22,8 @@ public class Controlador {
 
 	private Partida partida;
 	private Carta seleccion;
+	private boolean modoSacrificio;
+	private boolean cierrePendiente;
 
 	public Controlador(Vista vista) {
 		this(vista, RUTA_CARTAS, RUTA_MAZOS);
@@ -41,6 +43,7 @@ public class Controlador {
 
 	public Partida getPartida() { return partida; }
 	public Carta getSeleccion() { return seleccion; }
+	public boolean isModoSacrificio() { return modoSacrificio; }
 
 	public void iniciar() {
 		try {
@@ -74,6 +77,14 @@ public class Controlador {
 	public void alSeleccionarCarta(Carta carta) {
 		if (partida == null) return;
 		seleccion = (seleccion == carta) ? null : carta;
+		modoSacrificio = false;
+		refrescar();
+	}
+
+	public void alActivarModoSacrificio() {
+		if (partida == null) return;
+		modoSacrificio = !modoSacrificio;
+		seleccion = null;
 		refrescar();
 	}
 
@@ -86,8 +97,10 @@ public class Controlador {
 			}
 			Carta carta = seleccion;
 			ejecutar(() -> partida.jugarCarta(carta, fila));
+		} else if (modoSacrificio) {
+			ejecutar(() -> partida.sacrificar(fila, col));
 		} else {
-			vista.mostrarMensaje("Selecciona una carta de tu mano");
+			vista.mostrarMensaje("Selecciona una carta de tu mano o activa el modo sacrificio");
 		}
 	}
 
@@ -100,11 +113,39 @@ public class Controlador {
 			return;
 		}
 		vista.mostrarMensaje("");
-		empezarTurno();
+		if (partida.estaResolviendo()) {
+			seleccion = null;
+			modoSacrificio = false;
+			vista.mostrar(estado(false));
+			vista.empezarResolucion();
+		} else {
+			empezarTurno();
+		}
+	}
+
+	public boolean alSiguientePaso() {
+		if (partida == null || !partida.estaResolviendo()) return false;
+		partida.siguientePaso();
+		vista.mostrarPaso(estado(false));
+		cierrePendiente = !partida.estaResolviendo();
+		return !cierrePendiente;
+	}
+
+	public void alFinalizarResolucion() {
+		if (partida == null || !cierrePendiente) return;
+		cierrePendiente = false;
+		if (partida.getGanador() != 0) {
+			vista.mostrar(estado(false));
+			if (vista.mostrarGanador(partida.getGanador()))
+				iniciar();
+		} else {
+			empezarTurno();
+		}
 	}
 
 	private void empezarTurno() {
 		seleccion = null;
+		modoSacrificio = false;
 		vista.mostrarMensaje("");
 		vista.mostrar(estado(false));
 		vista.avisarCambioDeTurno(partida.getJugadorActual().getId());
@@ -116,6 +157,7 @@ public class Controlador {
 		try {
 			accion.run();
 			seleccion = null;
+			modoSacrificio = false;
 			vista.mostrarMensaje("");
 		} catch (IllegalStateException | IllegalArgumentException e) {
 			vista.mostrarMensaje(e.getMessage());
@@ -128,6 +170,6 @@ public class Controlador {
 	}
 
 	private EstadoVista estado(boolean manoVisible) {
-		return new EstadoVista(partida, seleccion, manoVisible);
+		return new EstadoVista(partida, seleccion, modoSacrificio, manoVisible);
 	}
 }

@@ -14,4 +14,10 @@ public interface Vista {
 	void mostrarMensaje(String mensaje);
 
 	void avisarCambioDeTurno(int jugador);
+
+	void empezarResolucion();
+
+	void mostrarPaso(EstadoVista estado);
+
+	boolean mostrarGanador(int jugador);
 }
