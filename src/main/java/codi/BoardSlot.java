@@ -8,6 +8,10 @@ public class BoardSlot {
     private final int col;
     private Carta card; //
     
+    private boolean invariante() {
+        return row >= 0 && row < Tablero.ROWS && col >= 0 && col < Tablero.COLS;
+    }
+    
     // from who, useful for thorn cards
     public void recieveDamage(int fila, int colu, int damage) {
     	card.receiveDamage(fila, colu, damage);
@@ -39,6 +43,7 @@ public class BoardSlot {
         this.row = row;
         this.col = col;
         this.card = null;
+        assert invariante();
     }
 
 
@@ -48,11 +53,13 @@ public class BoardSlot {
 
     public void placeCard(Carta card) {
         this.card = card;
+        assert this.card == card && invariante();
     }
 
     public Carta removeCard() {
         Carta removed = this.card;
         this.card = null;
+        assert isEmpty();
         return removed;
     }
 

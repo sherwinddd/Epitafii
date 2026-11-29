@@ -13,6 +13,14 @@ public class Tablero {
 	public int getBalance() {return balance;}
 
     private final BoardSlot[][] slots = new BoardSlot[ROWS][COLS];
+    
+    private boolean invariante() {
+        for (int r = 0; r < ROWS; r++)
+            for (int c = 0; c < COLS; c++)
+                if (slots[r][c] == null || slots[r][c].getRow() != r || slots[r][c].getCol() != c)
+                    return false;
+        return true;
+    }
 
     public Tablero() {
     	balance = 0;
@@ -21,24 +29,26 @@ public class Tablero {
                 slots[r][c] = new BoardSlot(r, c);
             }
         }
+        assert invariante();
     }
     
     public BoardSlot getSlot(int fila, int col) {return this.slots[fila][col];} 
     
     public void setSlot(int fila, int col, BoardSlot Slot) {this.slots[fila][col] = Slot;}
     
-    // Calculates damage for all cards
     private void calcularDaño() {
-    	//Only does so for cards in the middle columns
-    	for (int i = 0; i < ROWS; i++)
-    		for (int j = 1; j < COLS - 1; j++)
+    	calcularDaño(0, ROWS, 1, COLS - 1);        // solo las columnas centrales
+    }
+
+    // Público solo para poder probar los bucles anidados con límites variables.
+    public void calcularDaño(int filaDesde, int filaHasta, int colDesde, int colHasta) {
+    	for (int i = filaDesde; i < filaHasta; i++)
+    		for (int j = colDesde; j < colHasta; j++)
     		{
-    			//Determines player by col
     			int player = (j%2==0) ? JUGADOR_2 : JUGADOR_1;
     			int dmgDealt = slots[i][j].doDamage(slots[i][j].getObjetivos(this, player));
     			balance += dmgDealt*player;
     		}
-    	
     }
     
     //a player can only place cards in column 0 if its p1 and 3 if its p2
@@ -59,12 +69,19 @@ public class Tablero {
     	terminarTurno();
     	
     	//checks balance to see if game has to end. 
+    	int ganador;
     	if (balance >= 6)
-    		return JUGADOR_1;
+    	    ganador = JUGADOR_1;
     	else if (balance <= -6)
-    		return JUGADOR_2;
+    	    ganador = JUGADOR_2;
     	else
-    		return 0;
+    	    ganador = 0;
+
+    	// POST: gana J1 si y solo si balance >= 6, J2 si y solo si balance <= -6
+    	assert (ganador == JUGADOR_1) == (balance >= 6)
+    	        && (ganador == JUGADOR_2) == (balance <= -6)
+    	        && invariante();
+    	return ganador;
     }
     
     private void moverCartas()
