@@ -7,6 +7,12 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import codi.Carta;
+import codi.DualStrike;
+import codi.Sniper;
 import codi.Tablero;
 
 class TableroTest {
@@ -17,6 +23,9 @@ class TableroTest {
 	void setUp() {
 		tablero = new Tablero();
 	}
+
+	/* ---------------------------- Helpers ---------------------------- */
+
 	/** Carta mock amb la vida i el dany indicats. Per defecte no ataca a ningú. */
 	private MockCarta nuevaCarta(int vida, int daño, String nombre) {
 		return new MockCarta(vida, daño, 1, nombre);
@@ -341,9 +350,10 @@ class TableroTest {
 	    atacarEspacioVacio(1, 2, 5); // jugador 2: -5
 
 	    assertEquals(0, tablero.efectuarTurno()); // neto +3
-	    
-	    
 	}
+
+	/* ------------- Ampliación caja negra: getSlot y placeCard ------------- */
+
 	@Test
 	void testTodasLasCasillasEmpiezanVacias() {
 		for (int fila = 0; fila < Tablero.ROWS; fila++)
@@ -408,5 +418,207 @@ class TableroTest {
 		tablero.placeCard(0, 0, segunda);
 
 		assertSame(segunda, tablero.getSlot(0, 0).getCard());
+	}
+
+	/* ------------- el turno del tablero se divide en pasos ------------- */
+
+	private Carta carta(int vida, int daño, String nombre) {
+		return new Carta(vida, daño, 1, nombre);
+	}
+
+	/** Recorre la resolución entera y devuelve el tipo de cada paso. */
+	private List<Integer> resolverPorPasos(Tablero t) {
+		t.iniciarResolucion();
+		List<Integer> tipos = new ArrayList<>();
+		while (t.hayMasPasos())
+			tipos.add(t.siguientePaso());
+		return tipos;
+	}
+
+	@Test
+	void testLaResolucionTieneTresPasosEnOrden() {
+		assertEquals(List.of(Tablero.PASO_MOVER, Tablero.PASO_ATAQUE, Tablero.PASO_LIMPIEZA),
+				resolverPorPasos(tablero));
+	}
+
+	@Test
+	void testElPrimerPasoMueveLasCartasHaciaElCentro() {
+		Carta deJ1 = carta(5, 1, "J1");
+		Carta deJ2 = carta(5, 1, "J2");
+		tablero.placeCard(0, 0, deJ1);
+		tablero.placeCard(1, 3, deJ2);
+		tablero.iniciarResolucion();
+
+		int tipo = tablero.siguientePaso();
+
+		assertEquals(Tablero.PASO_MOVER, tipo);
+		assertSame(deJ1, tablero.getSlot(0, 1).getCard());
+		assertSame(deJ2, tablero.getSlot(1, 2).getCard());
+		assertTrue(tablero.getSlot(0, 0).isEmpty());
+		assertTrue(tablero.getSlot(1, 3).isEmpty());
+	}
+
+	@Test
+	void testElPasoDeAtaqueAplicaTodoElDañoDeGolpe() {
+		tablero.placeCard(0, 1, carta(5, 4, "J1"));
+		tablero.placeCard(1, 2, carta(5, 2, "J2"));
+		tablero.iniciarResolucion();
+		tablero.siguientePaso();   // mover
+
+		int tipo = tablero.siguientePaso();
+
+		assertEquals(Tablero.PASO_ATAQUE, tipo);
+		assertEquals(4 - 2, tablero.getBalance());
+	}
+
+	@Test
+	void testLasCartasMuertasSoloSeRetiranEnElPasoDeLimpieza() {
+		tablero.placeCard(0, 1, carta(5, 5, "Atacante"));
+		tablero.placeCard(0, 2, carta(1, 0, "Fragil"));
+		tablero.iniciarResolucion();
+		tablero.siguientePaso();   // mover
+		tablero.siguientePaso();   // ataque: la carta de la columna 2 se queda a 0 de vida
+
+		assertFalse(tablero.getSlot(0, 2).isEmpty());
+		assertEquals(0, tablero.getSlot(0, 2).getCard().getHealth());
+
+		tablero.siguientePaso();   // limpieza
+
+		assertTrue(tablero.getSlot(0, 2).isEmpty());
+		assertFalse(tablero.getSlot(0, 1).isEmpty());
+	}
+
+	@Test
+	void testHayMasPasosEsFalsoSoloTrasLaLimpieza() {
+		assertFalse(tablero.hayMasPasos());   // todavía no se ha empezado
+		tablero.iniciarResolucion();
+
+		assertTrue(tablero.hayMasPasos());
+		tablero.siguientePaso();
+		assertTrue(tablero.hayMasPasos());
+		tablero.siguientePaso();
+		assertTrue(tablero.hayMasPasos());
+		tablero.siguientePaso();
+		assertFalse(tablero.hayMasPasos());
+	}
+
+	@Test
+	void testSiguientePasoSinResolucionEnCursoLanzaExcepcion() {
+		assertThrows(IllegalStateException.class, () -> tablero.siguientePaso());
+	}
+
+	@Test
+	void testSiguientePasoTrasElFinLanzaExcepcion() {
+		resolverPorPasos(tablero);
+
+		assertThrows(IllegalStateException.class, () -> tablero.siguientePaso());
+	}
+
+	@Test
+	void testIniciarResolucionDosVecesSeguidasLanzaExcepcion() {
+		tablero.iniciarResolucion();
+
+		assertThrows(IllegalStateException.class, () -> tablero.iniciarResolucion());
+	}
+
+	@Test
+	void testEfectuarTurnoConUnaResolucionEnCursoLanzaExcepcion() {
+		tablero.iniciarResolucion();
+
+		assertThrows(IllegalStateException.class, () -> tablero.efectuarTurno());
+	}
+
+	@Test
+	void testSePuedeIniciarOtraResolucionCuandoLaAnteriorHaTerminado() {
+		resolverPorPasos(tablero);
+
+		assertDoesNotThrow(() -> tablero.iniciarResolucion());
+	}
+
+	@Test
+	void testGetGanadorAntesDeTerminarLanzaExcepcion() {
+		tablero.iniciarResolucion();
+		tablero.siguientePaso();
+
+		assertThrows(IllegalStateException.class, () -> tablero.getGanador());
+	}
+
+	// Fronteras del balance: 5 no gana, 6 y 7 sí (columna 1 = J1 suma, columna 2 = J2 resta)
+	@ParameterizedTest
+	@CsvSource({ "1,5,0", "1,6,1", "1,7,1", "2,5,0", "2,6,-1", "2,7,-1" })
+	void testGetGanadorTrasLaLimpiezaSegunElBalance(int col, int daño, int ganadorEsperado) {
+		tablero.placeCard(0, col, carta(5, daño, "Atacante"));
+
+		resolverPorPasos(tablero);
+
+		assertEquals(ganadorEsperado, tablero.getGanador());
+	}
+
+	/** Mismo escenario en dos tableros, con todos los tipos de ataque. */
+	private void montarEscenario(Tablero t) {
+		t.placeCard(0, 0, carta(3, 2, "Lobo"));
+		t.placeCard(1, 1, new DualStrike(4, 1, 2, "Doble"));
+		t.placeCard(2, 2, new Sniper(3, 2, 2, "Francotirador"));
+		t.placeCard(0, 2, carta(2, 1, "Mantis"));
+		t.placeCard(3, 3, carta(5, 3, "Coyote"));
+		t.placeCard(2, 1, carta(1, 1, "Fragil"));
+	}
+
+	private String instantanea(Tablero t) {
+		StringBuilder sb = new StringBuilder("balance=" + t.getBalance());
+		for (int f = 0; f < Tablero.ROWS; f++)
+			for (int c = 0; c < Tablero.COLS; c++) {
+				Carta carta = t.getSlot(f, c).getCard();
+				sb.append('|').append(carta == null ? "-" : carta.getName() + ":" + carta.getHealth());
+			}
+		return sb.toString();
+	}
+
+	@Test
+	void testLaResolucionPorPasosDejaElMismoTableroQueEfectuarTurno() {
+		Tablero deGolpe = new Tablero();
+		Tablero porPasos = new Tablero();
+		montarEscenario(deGolpe);
+		montarEscenario(porPasos);
+
+		int ganadorDeGolpe = deGolpe.efectuarTurno();
+		resolverPorPasos(porPasos);
+
+		assertEquals(instantanea(deGolpe), instantanea(porPasos));
+		assertEquals(ganadorDeGolpe, porPasos.getGanador());
+	}
+
+	/* ------------- calcularDaño por regiones (loop testing anidado) ------------- */
+
+	// J1 con 4 de daño en (0,1) y J2 con 2 en (1,2): filaDesde, filaHasta, colDesde, colHasta, balance esperado
+	@ParameterizedTest
+	@CsvSource({
+		"0,0,1,3,0", "0,4,1,1,0", "0,1,1,3,4", "0,4,1,2,4",
+		"0,4,2,3,-2", "0,4,1,3,2", "1,4,1,3,-2", "1,4,1,2,0" })
+	void testCalcularDañoPorRegionSoloRecorreLasCasillasIndicadas(int filaDesde, int filaHasta,
+			int colDesde, int colHasta, int balanceEsperado) {
+		tablero.placeCard(0, 1, carta(5, 4, "J1"));
+		tablero.placeCard(1, 2, carta(5, 2, "J2"));
+
+		tablero.calcularDaño(filaDesde, filaHasta, colDesde, colHasta);
+
+		assertEquals(balanceEsperado, tablero.getBalance());
+	}
+
+	// Una carta de daño 1 en cada fila de la columna 1: el balance crece una unidad por cada fila recorrida
+	@ParameterizedTest
+	@CsvSource({ "0,0", "1,1", "2,2", "3,3", "4,4" })
+	void testCalcularDañoRecorreTantasFilasComoSeIndica(int filaHasta, int balanceEsperado) {
+		for (int fila = 0; fila < Tablero.ROWS; fila++)
+			tablero.placeCard(fila, 1, carta(5, 1, "J1_" + fila));
+
+		tablero.calcularDaño(0, filaHasta, 1, 3);
+
+		assertEquals(balanceEsperado, tablero.getBalance());
+	}
+
+	@Test
+	void testCalcularDañoMasAllaDelTableroLanzaExcepcion() {
+		assertThrows(ArrayIndexOutOfBoundsException.class, () -> tablero.calcularDaño(0, 5, 1, 3));
 	}
 }
