@@ -185,9 +185,9 @@ class MazoTest {
 		Carta de = mazo.robarCarta();
 		assertEquals(Carta.class, de.getClass());
 		assertEquals("Wolf", de.getName());
-		assertEquals(2, de.getHealth());
+		assertEquals(3, de.getHealth());
 		assertEquals(1, de.getDamage());
-		assertEquals(1, de.getCost());
+		assertEquals(2, de.getCost());
 
 		// SH -> Shielded
 		Carta sh = mazo.robarCarta();
@@ -531,7 +531,7 @@ class MazoTest {
 		void testListarMazosConElArchivoRealDevuelveLosTresMazosPreestablecidos() throws IOException {
 			Map<Integer, String> mazos = Mazo.listarMazos("src/main/java/resources/mazos.csv");
 
-			assertEquals(List.of(1, 2, 3), new ArrayList<>(mazos.keySet()));
+			assertEquals(List.of(1, 2, 3, 4), new ArrayList<>(mazos.keySet()));
 			assertEquals("Wilds_Aggro", mazos.get(1));
 			assertEquals("Iron_Defense", mazos.get(2));
 			assertEquals("Old_Eyes", mazos.get(3));
