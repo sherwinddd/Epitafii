@@ -1,12 +1,26 @@
 # Ficha de anotaciones 
-### Este archivo mayormente es para explicar correctamente que partes justifican el código. Pese a ser
-### opcional, por como hemos hecho los tests quizás algunas cosas eran dificiles de ver directamente pese a estar allí.
+### Este archivo mayormente es para explicar correctamente que partes justifican el código. 
 
 ***
 
 ## Statement Coverage 
 
-TODO
+El statement coverage es la parte más densa a cubrir de este documento; Se han hecho 2 iteraciones. Uno en un set de partidas reales que abarcaban todo lo que se podría llegar a hacer dentro de los parametros del juego y otra iteración donde se hace el statement coverage de todos los tests. 
+
+
+#### Partida:
+![Captura de pantalla del statement coverage de la partida jugada con el main](./documentPictures/StatementCoverage-Partida.png)
+
+La gran mayoría de sentencias restantes están en BoardSlot, Jugador, Mazo y Tablero. Precisamente las clases con design by contract.
+Los statements que no se han llegado a ejecutar son en su gran mayoría del invariante de cada clase o de casos que aunque evidentes no se podrían dar en una situación normal _(por ejemplo seleccionar una casilla fuera del tablero, cosa que es evitada por el controlador)_
+Las otras lineas que no se llegan a dar del código son para tests, getId de mazo por ejemplo no se utiliza en una partida pero es importante para poder realizar los mismos tests.
+
+De la vista la única cosa que queda sin cubrirse es cargar una carta que no tenga imagen, pues todas las cartas tienen una. 
+
+#### Tests:
+![Captura de pantalla del statement coverage de ejecutar todos los tests](./documentPictures/StatementCoverage-Tests.png)
+
+Aquí se ve como claramente el codigo es abarcado muchísimo mejor por los tests. La vista claramente, al no tener tests de jUnit no tiene nada de coverage, pero exeptuando algunas ramas del invariante que eran redundantes (no hace falta probar todas las combinaciones entre si), todo el codigo está cubierto por los tests.
 
 ***
 
