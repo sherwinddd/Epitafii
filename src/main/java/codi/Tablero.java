@@ -1,5 +1,9 @@
 package codi;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
 import codi.BoardSlot;
 
 public class Tablero {
@@ -14,6 +18,10 @@ public class Tablero {
 	public static final int PASO_MOVER = 0;
 	public static final int PASO_ATAQUE = 1;
 	public static final int PASO_LIMPIEZA = 2;
+	public static final int PASO_NINGUNO = -1;   // todavía no se ha ejecutado ningún paso
+
+	private static final int PRIMERA_COL_CENTRAL = 1;
+	private static final int COLS_CENTRALES = COLS - 2;
 	
 	public int getBalance() {return balance;}
 
@@ -23,13 +31,19 @@ public class Tablero {
     private boolean resolviendo;
     private int fase;      // tipo del SIGUIENTE paso: PASO_MOVER, PASO_ATAQUE o PASO_LIMPIEZA
     private int ganador;
+    private int cursor;                 // siguiente casilla central por revisar, contando fila a fila
+    private int ultimoPaso = PASO_NINGUNO;
+    private BoardSlot ultimoAtacante;   // null si el último paso no fue un ataque
+    private List<BoardSlot> ultimosObjetivos = new ArrayList<>();
+    private int ultimaVariacion;
     
     private boolean invariante() {
         for (int r = 0; r < ROWS; r++)
             for (int c = 0; c < COLS; c++)
                 if (slots[r][c] == null || slots[r][c].getRow() != r || slots[r][c].getCol() != c)
                     return false;
-        return fase >= PASO_MOVER && fase <= PASO_LIMPIEZA;
+        return fase >= PASO_MOVER && fase <= PASO_LIMPIEZA
+                && cursor >= 0 && cursor <= ROWS * COLS_CENTRALES;
     }
 
     public Tablero() {
@@ -51,14 +65,25 @@ public class Tablero {
     }
 
     // Público solo para poder probar los bucles anidados con límites variables.
-    public void calcularDaño(int filaDesde, int filaHasta, int colDesde, int colHasta) {
+    public void calcularDaño(int filaDesde, int filaHasta, int colDesde, int colHasta)
+    {
     	for (int i = filaDesde; i < filaHasta; i++)
     		for (int j = colDesde; j < colHasta; j++)
-    		{
-    			int player = (j%2==0) ? JUGADOR_2 : JUGADOR_1;
-    			int dmgDealt = slots[i][j].doDamage(slots[i][j].getObjetivos(this, player));
-    			balance += dmgDealt*player;
-    		}
+    			atacarCasilla(i, j);
+    }
+    
+    // Ataca UNA casilla: es lo que se enseña paso a paso. Aplica el daño, mueve el balance y recuerda qué ha pasado.
+    private void atacarCasilla(int fila, int col)
+    {
+    	BoardSlot slot = slots[fila][col];
+    	//Determines player by col
+    	int player = (col%2==0) ? JUGADOR_2 : JUGADOR_1;
+    	List<BoardSlot> objetivos = slot.getObjetivos(this, player);
+    	int dmgDealt = slot.doDamage(objetivos);
+    	balance += dmgDealt*player;
+    	ultimoAtacante = slot;
+    	ultimosObjetivos = objetivos;
+    	ultimaVariacion = dmgDealt*player;
     }
     
     //a player can only place cards in column 0 if its p1 and 3 if its p2
@@ -95,25 +120,32 @@ public class Tablero {
     	resolviendo = true;
     	fase = PASO_MOVER;
     	ganador = 0;
+    	cursor = 0;
+    	ultimoPaso = PASO_NINGUNO;
+    	olvidarUltimoAtaque();
     }
     
     public boolean hayMasPasos() { return resolviendo; }
     
-    // Ejecuta el siguiente paso y devuelve su tipo (PASO_MOVER, PASO_ATAQUE o PASO_LIMPIEZA)
+    // Ejecuta el siguiente paso y devuelve su tipo (PASO_MOVER, PASO_ATAQUE o PASO_LIMPIEZA).
+    // Hay un paso de ataque por cada carta de las columnas centrales, fila a fila y de izquierda a derecha.
     public int siguientePaso()
     {
     	if (!resolviendo)
     		throw new IllegalStateException("No hay ninguna resolucion en curso");
+    	olvidarUltimoAtaque();
     	int tipo = fase;
     	if (fase == PASO_MOVER)
     	{
     		moverCartas();
     		fase = PASO_ATAQUE;
+    		saltarCasillasVacias();
     	}
     	else if (fase == PASO_ATAQUE)
     	{
-    		calcularDaño();
-    		fase = PASO_LIMPIEZA;
+    		atacarCasilla(cursor / COLS_CENTRALES, PRIMERA_COL_CENTRAL + cursor % COLS_CENTRALES);
+    		cursor++;
+    		saltarCasillasVacias();
     	}
     	else
     	{
@@ -122,8 +154,34 @@ public class Tablero {
     		ganador = calcularGanador();
     		resolviendo = false;
     	}
+    	ultimoPaso = tipo;
+    	assert ultimoPaso == tipo && invariante();
     	return tipo;
     }
+    
+    // Coloca el cursor en la siguiente carta que ataca; si no quedan, pasa a la limpieza.
+    private void saltarCasillasVacias()
+    {
+    	int total = ROWS * COLS_CENTRALES;
+    	while (cursor < total
+    			&& slots[cursor / COLS_CENTRALES][PRIMERA_COL_CENTRAL + cursor % COLS_CENTRALES].isEmpty())
+    		cursor++;
+    	if (cursor >= total)
+    		fase = PASO_LIMPIEZA;
+    }
+    
+    private void olvidarUltimoAtaque()
+    {
+    	ultimoAtacante = null;
+    	ultimosObjetivos = new ArrayList<>();
+    	ultimaVariacion = 0;
+    }
+    
+    // Qué ha pasado en el último paso (para poder enseñarlo)
+    public int getUltimoPaso() { return ultimoPaso; }
+    public BoardSlot getUltimoAtacante() { return ultimoAtacante; }
+    public List<BoardSlot> getUltimosObjetivos() { return Collections.unmodifiableList(ultimosObjetivos); }
+    public int getUltimaVariacionBalance() { return ultimaVariacion; }
     
     // Solo se sabe quién gana cuando la resolución ha terminado (0 si nadie)
     public int getGanador()
