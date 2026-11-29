@@ -71,10 +71,10 @@ class SniperTest {
 
 	@Test
 	void testSniperNoAtacaDesdeColumnaInicial() {
-		cartaSniper.setObjetivo(0, 3, JUGADOR_1);
+		cartaSniper.setObjetivo(0, 2, JUGADOR_1);
 		assertTrue(cartaSniper.getObjetivos(0, 0, tablero, JUGADOR_1).isEmpty());
 
-		cartaSniper.setObjetivo(3, 2, JUGADOR_2);
+		cartaSniper.setObjetivo(3, 1, JUGADOR_2);
 		assertTrue(cartaSniper.getObjetivos(3, 3, tablero, JUGADOR_2).isEmpty());
 	}
 
@@ -93,8 +93,8 @@ class SniperTest {
 
 	@ParameterizedTest
 	@CsvSource({
-			"1, 1, 2, 3",
-			"-1, 2, 1, 2"
+			"1, 1, 3, 2",
+			"-1, 2, 1, 1"
 	})
 	void testSniperDevuelveSoloLaCasillaElegidaEnSuLineaDeAtaque(
 			int jugador, int colAtaque, int filaObj, int colObj) {
@@ -111,6 +111,6 @@ class SniperTest {
 		assertThrows(IllegalArgumentException.class,
 				() -> cartaSniper.setObjetivo(1, 1, JUGADOR_1));
 		assertThrows(IllegalArgumentException.class,
-				() -> cartaSniper.setObjetivo(1, 3, JUGADOR_2));
+				() -> cartaSniper.setObjetivo(1, 2, JUGADOR_2));
 	}
 }
