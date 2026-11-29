@@ -9,17 +9,27 @@ public class Tablero {
     public static final int COLS = 4;
     private static final int JUGADOR_1 = 1;
 	private static final int JUGADOR_2 = -1;
+
+	// Tipos de paso en los que se divide el turno del tablero
+	public static final int PASO_MOVER = 0;
+	public static final int PASO_ATAQUE = 1;
+	public static final int PASO_LIMPIEZA = 2;
 	
 	public int getBalance() {return balance;}
 
     private final BoardSlot[][] slots = new BoardSlot[ROWS][COLS];
+
+    // Estado de la resolución del turno paso a paso
+    private boolean resolviendo;
+    private int fase;      // tipo del SIGUIENTE paso: PASO_MOVER, PASO_ATAQUE o PASO_LIMPIEZA
+    private int ganador;
     
     private boolean invariante() {
         for (int r = 0; r < ROWS; r++)
             for (int c = 0; c < COLS; c++)
                 if (slots[r][c] == null || slots[r][c].getRow() != r || slots[r][c].getCol() != c)
                     return false;
-        return true;
+        return fase >= PASO_MOVER && fase <= PASO_LIMPIEZA;
     }
 
     public Tablero() {
@@ -65,25 +75,73 @@ public class Tablero {
     //This makes all cards move forward to fight. 
     public int efectuarTurno()
     {
-    	moverCartas();
-    	calcularDaño();
-    	retirarMuertas();
-    	terminarTurno();
-    	
-    	//checks balance to see if game has to end. 
-    	int ganador;
-    	if (balance >= 6)
-    	    ganador = JUGADOR_1;
-    	else if (balance <= -6)
-    	    ganador = JUGADOR_2;
-    	else
-    	    ganador = 0;
+    	iniciarResolucion();
+    	while (hayMasPasos())
+    		siguientePaso();
+    	int resultado = getGanador();
 
     	// POST: gana J1 si y solo si balance >= 6, J2 si y solo si balance <= -6
-    	assert (ganador == JUGADOR_1) == (balance >= 6)
-    	        && (ganador == JUGADOR_2) == (balance <= -6)
+    	assert (resultado == JUGADOR_1) == (balance >= 6)
+    	        && (resultado == JUGADOR_2) == (balance <= -6)
     	        && invariante();
+    	return resultado;
+    }
+    
+    // Empieza la resolución del turno para avanzarla con siguientePaso(). efectuarTurno() hace lo mismo de golpe.
+    public void iniciarResolucion()
+    {
+    	if (resolviendo)
+    		throw new IllegalStateException("Ya hay una resolucion en curso");
+    	resolviendo = true;
+    	fase = PASO_MOVER;
+    	ganador = 0;
+    }
+    
+    public boolean hayMasPasos() { return resolviendo; }
+    
+    // Ejecuta el siguiente paso y devuelve su tipo (PASO_MOVER, PASO_ATAQUE o PASO_LIMPIEZA)
+    public int siguientePaso()
+    {
+    	if (!resolviendo)
+    		throw new IllegalStateException("No hay ninguna resolucion en curso");
+    	int tipo = fase;
+    	if (fase == PASO_MOVER)
+    	{
+    		moverCartas();
+    		fase = PASO_ATAQUE;
+    	}
+    	else if (fase == PASO_ATAQUE)
+    	{
+    		calcularDaño();
+    		fase = PASO_LIMPIEZA;
+    	}
+    	else
+    	{
+    		retirarMuertas();
+    		terminarTurno();
+    		ganador = calcularGanador();
+    		resolviendo = false;
+    	}
+    	return tipo;
+    }
+    
+    // Solo se sabe quién gana cuando la resolución ha terminado (0 si nadie)
+    public int getGanador()
+    {
+    	if (resolviendo)
+    		throw new IllegalStateException("La resolucion aun no ha terminado");
     	return ganador;
+    }
+    
+    //checks balance to see if game has to end. 
+    private int calcularGanador()
+    {
+    	if (balance >= 6)
+    	    return JUGADOR_1;
+    	else if (balance <= -6)
+    	    return JUGADOR_2;
+    	else
+    	    return 0;
     }
     
     private void moverCartas()
