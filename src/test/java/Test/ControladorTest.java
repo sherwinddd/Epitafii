@@ -1,6 +1,7 @@
 package Test;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -10,7 +11,10 @@ import java.util.Map;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
 
 import codi.Carta;
 import codi.Jugador;
@@ -539,5 +543,120 @@ class ControladorTest {
 		controlador.alRobarCarta();
 
 		assertEquals("La partida no esta activa", vista.ultimoMensaje());
+	}
+
+	/* ------------------- Tests con Mockito (Vista, Partida y Jugador mockeados) -------------------
+	 * - mock(Vista.class): simula la interacción con la Vista (se comprueba QUÉ le pide el controlador).
+	 * - mock(Partida.class) y mock(Jugador.class): aíslan el Controlador del Modelo.
+	 */
+	@Nested
+	class ConMockito {
+
+		private Vista vistaMock;
+		private Partida partidaMock;
+		private Controlador controladorMock;
+
+		@BeforeEach
+		void prepararMocks() {
+			vistaMock = mock(Vista.class);
+			partidaMock = mock(Partida.class);
+			controladorMock = new Controlador(vistaMock, partidaMock);
+		}
+
+		@Test
+		void testElConstructorRegistraElControladorEnLaVista() {
+			verify(vistaMock).setControlador(controladorMock);
+		}
+
+		@Test
+		void testRobarCartaLlamaAlModeloYRefrescaLaVistaSinMensajeDeError() {
+			controladorMock.alRobarCarta();
+
+			verify(partidaMock).robarCarta();
+			verify(vistaMock).mostrarMensaje("");
+			verify(vistaMock).mostrar(any(EstadoVista.class));
+		}
+
+		@Test
+		void testSiElModeloRompeUnaReglaLaVistaMuestraElMotivo() {
+			when(partidaMock.robarCarta()).thenThrow(new IllegalStateException("Ya has robado"));
+
+			controladorMock.alRobarCarta();
+
+			verify(vistaMock).mostrarMensaje("Ya has robado");
+			verify(vistaMock, never()).mostrarMensaje("");   // no se borra el mensaje de error
+			verify(vistaMock).mostrar(any(EstadoVista.class));   // aun así se redibuja
+		}
+
+		@Test
+		void testTerminarTurnoDelJugador2EmpiezaLaResolucionYNoAvisaDeRelevo() {
+			when(partidaMock.estaResolviendo()).thenReturn(true);
+
+			controladorMock.alTerminarTurno();
+
+			verify(partidaMock).terminarTurnoPorPasos();
+			verify(vistaMock).empezarResolucion();
+			verify(vistaMock, never()).avisarCambioDeTurno(anyInt());
+		}
+
+		@Test
+		void testTerminarTurnoDelJugador1OcultaLaManoAvisaDelRelevoYLaVuelveAMostrar() {
+			Jugador siguiente = mock(Jugador.class);
+			when(siguiente.getId()).thenReturn(Jugador.JUGADOR_2);
+			when(partidaMock.getJugadorActual()).thenReturn(siguiente);
+			when(partidaMock.estaResolviendo()).thenReturn(false);
+
+			controladorMock.alTerminarTurno();
+
+			ArgumentCaptor<EstadoVista> estados = ArgumentCaptor.forClass(EstadoVista.class);
+			InOrder orden = inOrder(vistaMock);
+			orden.verify(vistaMock).mostrar(estados.capture());
+			orden.verify(vistaMock).avisarCambioDeTurno(Jugador.JUGADOR_2);
+			orden.verify(vistaMock).mostrar(estados.capture());
+			verify(vistaMock, never()).empezarResolucion();
+
+			List<EstadoVista> capturados = estados.getAllValues();
+			assertFalse(capturados.get(0).manoVisible());   // durante el aviso, mano oculta
+			assertTrue(capturados.get(1).manoVisible());    // después, visible para el nuevo jugador
+		}
+
+		@Test
+		void testSiNoHayResolucionEnCursoAlSiguientePasoNoTocaElModeloNiLaVista() {
+			when(partidaMock.estaResolviendo()).thenReturn(false);
+
+			assertFalse(controladorMock.alSiguientePaso());
+
+			verify(partidaMock, never()).siguientePaso();
+			verify(vistaMock, never()).mostrarPaso(any(EstadoVista.class));
+		}
+
+		@Test
+		void testAlAcabarLaResolucionConGanadorSeAnunciaYSiNoQuierenRepetirNoSeReinicia() {
+			when(partidaMock.estaResolviendo()).thenReturn(true, false);   // un paso y se acaba
+			when(partidaMock.getGanador()).thenReturn(Jugador.JUGADOR_1);
+			when(vistaMock.mostrarGanador(Jugador.JUGADOR_1)).thenReturn(false);
+
+			assertFalse(controladorMock.alSiguientePaso());   // era el último paso
+			controladorMock.alFinalizarResolucion();
+
+			verify(vistaMock).mostrarPaso(any(EstadoVista.class));
+			verify(vistaMock).mostrarGanador(Jugador.JUGADOR_1);
+			verify(vistaMock, never()).pedirMazo(anyInt(), anyMap());
+			verify(vistaMock, never()).avisarCambioDeTurno(anyInt());
+		}
+
+		@Test
+		void testSiLosJugadoresQuierenOtraPartidaSeVuelvenAPedirLosMazos() {
+			when(partidaMock.estaResolviendo()).thenReturn(true, false);
+			when(partidaMock.getGanador()).thenReturn(Jugador.JUGADOR_2);
+			when(vistaMock.mostrarGanador(Jugador.JUGADOR_2)).thenReturn(true);
+
+			controladorMock.alSiguientePaso();
+			controladorMock.alFinalizarResolucion();
+
+			// la vista mock devuelve Optional.empty() al pedir mazo, así que iniciar() se corta ahí
+			verify(vistaMock).pedirMazo(eq(Jugador.JUGADOR_1), anyMap());
+			verify(vistaMock, never()).pedirMazo(eq(Jugador.JUGADOR_2), anyMap());
+		}
 	}
 }

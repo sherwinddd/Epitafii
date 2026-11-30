@@ -13,6 +13,7 @@ El statement coverage es la parte más densa a cubrir de este documento; Se han 
 
 La gran mayoría de sentencias restantes están en BoardSlot, Jugador, Mazo y Tablero. Precisamente las clases con design by contract.
 Los statements que no se han llegado a ejecutar son en su gran mayoría del invariante de cada clase o de casos que aunque evidentes no se podrían dar en una situación normal _(por ejemplo seleccionar una casilla fuera del tablero, cosa que es evitada por el controlador)_
+Como los asserts se saltan en una ejecución normal sin -ea estos no llegan a ejecutarse.   
 Las otras lineas que no se llegan a dar del código son para tests, getId de mazo por ejemplo no se utiliza en una partida pero es importante para poder realizar los mismos tests.
 
 De la vista la única cosa que queda sin cubrirse es cargar una carta que no tenga imagen, pues todas las cartas tienen una. 
@@ -35,6 +36,8 @@ Decisión: `carta != null && hand.contains(carta) && carta.getCost() <= energy &
 |Verdadero|testPuedeJugarSegunCosteYEnergia (filas con resultado `true`) y testPuedeJugarSinHaberRobadoEsVerdaderoSiNoQuedanCartasQueRobar|
 |Falso|testPuedeJugarEsFalsoConCartaNull, testPuedeJugarEsFalsoConCartaQueNoEstaEnLaMano, testPuedeJugarSegunCosteYEnergia (filas con resultado `false`) y testPuedeJugarEsFalsoSiNoSeHaRobado|
 
+![Captura de pantalla de la función mencionada](./documentPictures/Jugador.PuedeJugar.png)
+
 ### Jugador.sacrificarDelTablero
 
 |Decisión|Verdadero|Falso|
@@ -44,6 +47,8 @@ Decisión: `carta != null && hand.contains(carta) && carta.getCost() <= energy &
 |`!esColumnaPropia(col)`|testSacrificarSoloPermiteCartasDeColumnasPropias (casos `false`)|testSacrificarSoloPermiteCartasDeColumnasPropias (casos `true`)|
 |`slot.isEmpty()`|testSacrificarCasillaVaciaLanzaExcepcionYNoDaEnergia|testSacrificarDelTableroRetiraLaCartaYDaEnergia|
 
+![Captura de pantalla de la función mencionada](./documentPictures/Jugador.SacrificarDelTablero.png)
+
 ### Carta.receiveDamage
 
 |Decisión|Verdadero|Falso|
@@ -52,9 +57,12 @@ Decisión: `carta != null && hand.contains(carta) && carta.getCost() <= energy &
 |`damageTaken < 0`|testReceiveDamageLanzaExcepcionConDañoNegativo|testReceiveDamageRestaVida|
 |`vida < 0` (se recorta a 0)|testReceiveDamageFronteraDeLaVida (daño 6 sobre vida 5)|testReceiveDamageFronteraDeLaVida (daño 4 y 5)|
 
+![Captura de pantalla de la función mencionada](./documentPictures/Carta.receiveDamage.png)
+
 ***
 
 ## Condition Coverage
+_Las capturas de pantalla son las mismas que las anteriores en las 3 funciones. Para las capturas véase Decision Coverage_
 
 ### Jugador.puedeJugar
 
@@ -65,6 +73,7 @@ Decisión: `carta != null && hand.contains(carta) && carta.getCost() <= energy &
 |`carta.getCost() <= energy`|testPuedeJugarSegunCosteYEnergia (coste igual o menor que la energía)|testPuedeJugarSegunCosteYEnergia (coste mayor, por ejemplo coste 1 con energía 0)|
 |`haRobado`|testPuedeJugarSegunCosteYEnergia|testPuedeJugarEsFalsoSiNoSeHaRobado|
 |`sinCartasQueRobar()`|testPuedeJugarSinHaberRobadoEsVerdaderoSiNoQuedanCartasQueRobar|testPuedeJugarEsFalsoSiNoSeHaRobado|
+
 
 ### Jugador.sacrificarDelTablero
 
@@ -105,6 +114,8 @@ Jugador.jugarCarta cumple sus 6 caminos
 |Casilla ocupada|testJugarCartaEnCasillaOcupadaLanzaExcepcionYNoCobraEnergia|
 |Éxito|testJugarSacrificioGratisLoColocaEnLaColumnaInicialDelJugador1 y testJugarCartaSegunCosteYEnergia|
 
+![Captura de pantalla de la función mencionada](./documentPictures/Jugador.JugarCarta.png)
+
 ***
 
 ## Loop testing
@@ -119,3 +130,5 @@ y un test de negativos (testConstructorConCantidadNegativaSaltaElBucle)
 |Dos|2|Parametrizado|
 |M|12|Parametrizado|
 |n-1, n y n+1|23,24,25|Parametrizado|
+
+![Captura de pantalla de la función mencionada](./documentPictures/Mazo.mazo.png)
